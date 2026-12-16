@@ -1,13 +1,4 @@
-export const formLabels = Object.freeze({
-  präsens: 'Präsens', präteritum: 'Präteritum', perfekt: 'Perfekt',
-  plusquamperfekt: 'Plusquamperfekt', futurI: 'Futur I', futurII: 'Futur II',
-  imperativ: 'Imperativ', konjunktivI: 'Konjunktiv I', konjunktivII: 'Konjunktiv II',
-})
-
-const subjectLabels = { ich: 'ich', du: 'du', er: 'er / sie / es', wir: 'wir',
-  ihr: 'ihr', sie: 'sie (plural)', SieF: 'Sie (formal)' }
-
-export function makeQuestions(verbs, { infinitive = '', form = '' } = {}) {
+export function makeQuestions({ verbs, formLabels, subjectLabels }, { infinitive = '', form = '' } = {}) {
   return verbs.filter(verb => !infinitive || verb.infinitive === infinitive).flatMap(verb =>
     Object.entries(verb.conjugations).filter(([id]) => !form || form === id).flatMap(([id, values]) =>
       Object.entries(values).map(([subject, answer]) => ({
@@ -18,12 +9,13 @@ export function makeQuestions(verbs, { infinitive = '', form = '' } = {}) {
       }))))
 }
 
-function normalize(answer) {
-  return answer.normalize('NFC').trim().replace(/\s+/g, ' ').toLocaleLowerCase('de')
+function normalize(answer, language) {
+  return answer.normalize('NFC').trim().replace(/\s+/g, ' ').replace(/’/g, "'").toLocaleLowerCase(language)
 }
 
-export function isAnswer(input, expected) {
-  return normalize(input) === normalize(expected)
+export function isAnswer(input, expected, language = 'de') {
+  const normalized = normalize(input, language)
+  return [expected].flat().some(answer => normalize(answer, language) === normalized)
 }
 
 export function nextQuestion(pool, previous, random = Math.random) {

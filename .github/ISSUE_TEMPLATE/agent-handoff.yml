@@ -1,0 +1,32 @@
+name: Agent handoff
+description: Pass a LangCentral change to another maintainer or agent.
+title: "Handoff: "
+body:
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Requested outcome
+      description: Link any related issue or PR and state the expected result.
+    validations:
+      required: true
+  - type: textarea
+    id: state
+    attributes:
+      label: Current state
+      description: Give the branch, exact commit SHA, relevant files and routes, and any pending edits.
+    validations:
+      required: true
+  - type: textarea
+    id: checks
+    attributes:
+      label: Verification
+      description: Record commands, outcomes, and any linked CI runs.
+    validations:
+      required: true
+  - type: textarea
+    id: next
+    attributes:
+      label: Next step and blockers
+      description: State the next concrete step, its acceptance condition, and any dependency.
+    validations:
+      required: true

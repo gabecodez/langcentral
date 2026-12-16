@@ -2,7 +2,7 @@
 
 [Study on LangCentral](https://gabecodez.github.io/langcentral/).
 
-LangCentral is a free, self-hostable language-learning site. It includes 40 beginner lessons across German, French, Spanish, and Italian, three study guides, and a browser-based German verb trainer with 20 verbs and nine forms. Each lesson has bilingual examples and a short check.
+LangCentral is a free, self-hostable language-learning site. It includes 80 beginner lessons across German, French, Spanish, Italian, Brazilian Portuguese, and Dutch, three study guides, and [browser-based verb trainers](https://gabecodez.github.io/langcentral/practice/) for all six languages. Each lesson has bilingual examples and a short check.
 
 ## Run locally
 
@@ -24,12 +24,14 @@ For GitHub Pages, set the Pages source to **GitHub Actions**, then run **Test an
 
 ## Edit content
 
-- `content/courses.mjs` lists the courses and keeps the original German and French foundations. Extensions, Spanish, and Italian live in `content/courses/`.
+- `content/courses.mjs` lists the courses and keeps the original German and French foundations. Further lessons and the other courses live in `content/courses/`.
 - `content/guides.mjs` contains the study guides.
-- `content/german-verbs.mjs` contains the conjugation data from the original trainer.
+- `content/verb-courses.mjs` defines the trainers and loads the original German data from `content/german-verbs.mjs`.
 - `site/templates.mjs` renders the shared pages and `site/assets/` contains the browser code and styles.
 
-Run `npm test` after making changes. Tests cover the generated link graph, project-subpath hosting, output boundaries, and trainer logic.
+Run `npm test` after making changes. Tests cover the generated link graph, project-subpath hosting, output boundaries, trainer logic, and globe motion.
+
+Start with [AGENTS.md](AGENTS.md) for repository conventions and the [agent handoff guide](docs/agent-handoff.md) for work that spans sessions.
 
 The earlier website used PHP, MySQL, and media files stored separately. This edition uses original beginner lessons and guides plus the conjugation data available in source. The old database and media were unavailable for migration. Exercise answers and scores stay in memory in the visitor’s browser.
 

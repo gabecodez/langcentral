@@ -3,6 +3,9 @@ import { continued as germanLessons } from './courses/german-continued.mjs'
 import { continued as frenchLessons } from './courses/french-continued.mjs'
 import { spanish } from './courses/spanish.mjs'
 import { italian } from './courses/italian.mjs'
+import { portuguese } from './courses/portuguese.mjs'
+import { dutch } from './courses/dutch.mjs'
+import { germanNext, frenchNext, spanishNext, italianNext } from './courses/next-lessons.mjs'
 
 const foundations = [
   {
@@ -159,16 +162,22 @@ const foundations = [
 const [german, french] = foundations
 
 export const courses = [
-  { ...german, lessons: [...german.lessons, ...germanLessons], units: [
+  { ...german, lessons: [...german.lessons, ...germanLessons, ...germanNext], units: [
     ['Introductions and sentence basics', 'introductions'],
     ['Cases, word order, and modal verbs', 'accusative'],
     ['Past events and reasons', 'perfect-tense'],
+    ['Locations, comparisons, and requests', 'two-way-prepositions'],
   ] },
-  { ...french, lessons: [...french.lessons, ...frenchLessons], units: [
+  { ...french, lessons: [...french.lessons, ...frenchLessons, ...frenchNext], units: [
     ['Introductions and everyday words', 'introductions'],
     ['Questions, verbs, and descriptions', 'questions'],
     ['Plans, past events, and cafés', 'near-future'],
+    ['Food, routines, and comparisons', 'partitives'],
   ] },
-  spanish,
-  italian,
+  { ...spanish, lessons: [...spanish.lessons, ...spanishNext], units: [...spanish.units,
+    ['Obligations, past events, and comparisons', 'have-to']] },
+  { ...italian, lessons: [...italian.lessons, ...italianNext], units: [...italian.units,
+    ['Locations, routines, and comparisons', 'prepositions-articles']] },
+  portuguese,
+  dutch,
 ]

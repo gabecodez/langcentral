@@ -3,7 +3,7 @@ import { posix } from 'node:path'
 export const coursePath = course => 'courses/' + course.id
 export const lessonPath = (course, lesson) => coursePath(course) + '/' + lesson.id
 export const guidePath = guide => 'blog/' + guide.id
-export const gamePath = 'courses/german/verb-game'
+export const gamePath = course => coursePath(course) + '/verb-game'
 export const sourceUrl = 'https://github.com/gabecodez/langcentral-web'
 
 const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }
@@ -60,7 +60,7 @@ export function layout({ title, description, section, links, body, script }) {
       </div>
       <nav class="site-nav" aria-label="Main navigation">
         ${nav('courses', links.page('courses'), 'Courses')}
-        ${nav('game', links.page(gamePath), 'Verb trainer')}
+        ${nav('game', links.page('practice'), 'Verb trainer')}
         ${nav('blog', links.page('blog'), 'Blog')}
         ${nav('github', sourceUrl, 'GitHub')}
       </nav>
@@ -105,19 +105,22 @@ export function homePage(courses, guides, links) {
   return `<section class="hero">
     <div>
       <h1>Learn how languages work.</h1>
-      <p class="lede">Short lessons in German, French, Spanish, and Italian with examples you can read, change, and practice.</p>
+      <p class="lede">Build a foundation in six languages with short lessons, everyday examples, and verb practice.</p>
       <div class="actions">
         <a class="button" href="${links.page('courses')}">Explore courses</a>
-        <a class="button secondary" href="${links.page(gamePath)}">Practice German verbs</a>
+        <a class="button secondary" href="${links.page('practice')}">Practice verbs</a>
       </div>
     </div>
-    <aside class="example-card" aria-label="German word order example">
-      <h2 class="example-title">German word order</h2>
-      <p lang="de">Ich <strong>lerne</strong> heute.</p>
-      <p lang="de">Heute <strong>lerne</strong> ich.</p>
-      <p class="example-note">Move <i lang="de">heute</i> to the front. The verb stays in second position.</p>
-      <a href="${links.page('courses/german/word-order')}" class="text-link">Read the lesson ${arrow}</a>
-    </aside>
+    <figure class="letter-globe" data-globe>
+      <button class="letter-globe__surface" type="button" data-globe-surface aria-label="Scatter the letters" disabled>
+        <span class="letter-globe__fallback" aria-hidden="true">Å  あ  ß  Ž<br>ñ  Ω  Æ  字<br>ğ  é  Я  ø</span>
+        <canvas aria-hidden="true"></canvas>
+      </button>
+      <figcaption class="letter-globe__controls" data-globe-controls hidden>
+        <span>Hover to move letters. Click or tap to scatter them.</span>
+        <button class="letter-globe__toggle" type="button" data-globe-toggle>Pause globe</button>
+      </figcaption>
+    </figure>
   </section>
   <section class="page-section">
     <h2>Courses</h2>
@@ -174,7 +177,7 @@ export function coursePage(course, links) {
     <h1>${e(course.name)}</h1>
     <p class="page-detail">${course.lessons.length} beginner lessons</p>
     <p class="lede">${e(course.summary)}</p>
-    ${course.language === 'de' ? `<a class="text-link" href="${links.page(gamePath)}">Open the verb trainer ${arrow}</a>` : ''}
+    <a class="text-link" href="${links.page(gamePath(course))}">Open the verb trainer ${arrow}</a>
   </header>
   <section class="page-section">
     <h2>Lessons</h2>
@@ -250,21 +253,32 @@ export function guidePage(guide, course, links) {
   </article>`
 }
 
-export function trainerPage(formLabels, verbs, links) {
+export function practicePage(courses, verbCourses, links) {
+  return intro('Verb trainer', 'Pick a language and practice its most common verb forms.') +
+    '<div class="card-grid">' + courses.map(course => `
+      <article class="course-card ${e(course.language)}">
+        <p class="course-native" lang="${e(course.language)}">${e(course.native)}</p>
+        <div><h2>${e(course.name)}</h2><p>${verbCourses[course.id].verbs.length} verbs across ${Object.keys(verbCourses[course.id].formLabels).length} forms</p></div>
+        <a class="text-link" href="${links.page(gamePath(course))}">Practice ${e(course.name)} verbs ${arrow}</a>
+      </article>`).join('') + '</div>'
+}
+
+export function trainerPage(course, { formLabels, verbs, language, characters }, links) {
   return `<header class="page-intro">
-    <a class="back-link" href="${links.page('courses/german')}">← German course</a>
-    <h1>German verb trainer</h1>
-    <p class="lede">Choose what to practice, then type the full verb form for the prompt.</p>
+    <a class="back-link" href="${links.page('practice')}">← All verb trainers</a>
+    <h1>${e(course.name)} verb trainer</h1>
+    <p class="lede">Type the verb form for the subject shown. Include all parts of a compound form.</p>
+    <a class="text-link" href="${links.page(coursePath(course))}">View the ${e(course.name)} course ${arrow}</a>
   </header>
   <noscript><p>Enable JavaScript to use the verb trainer.</p></noscript>
-  <section class="trainer" data-trainer hidden>
+  <section class="trainer" data-trainer data-course="${e(course.id)}" hidden>
     <form class="exercise" data-trainer-form>
       <p class="page-detail" data-tense></p>
-      <h2><label for="verb-answer" lang="de" data-prompt>Verb prompt</label></h2>
+      <h2><label for="verb-answer" lang="${e(language)}" data-prompt>Verb prompt</label></h2>
       <p class="visually-hidden" role="status" data-announcement></p>
-      <input id="verb-answer" class="answer" name="answer" lang="de" required autocomplete="off" spellcheck="false" placeholder="Type the verb form">
-      <div class="characters" aria-label="German characters">
-        ${['ä', 'ö', 'ü', 'ß'].map(char => `<button type="button" data-char="${char}" lang="de">${char}</button>`).join('')}
+      <input id="verb-answer" class="answer" name="answer" lang="${e(language)}" required autocomplete="off" spellcheck="false" placeholder="Type the verb form">
+      <div class="characters" aria-label="Special characters">
+        ${characters.map(char => `<button type="button" data-char="${char}" lang="${e(language)}">${char}</button>`).join('')}
       </div>
       <div class="actions">
         <button class="button" type="submit">Check answer</button>
@@ -277,12 +291,12 @@ export function trainerPage(formLabels, verbs, links) {
       <label for="verb-filter">Verb</label>
       <select id="verb-filter" data-verb>
         <option value="">All verbs</option>
-        ${verbs.map(verb => `<option value="${e(verb.infinitive)}" lang="de">${e(verb.infinitive)}</option>`).join('')}
+        ${verbs.map(verb => `<option value="${e(verb.infinitive)}" lang="${e(language)}">${e(verb.infinitive)}</option>`).join('')}
       </select>
       <label for="tense-filter">Verb form</label>
       <select id="tense-filter" data-form>
         <option value="">All forms</option>
-        ${Object.entries(formLabels).map(([id, label]) => `<option value="${e(id)}"${id === 'präsens' ? ' selected' : ''} lang="de">${e(label)}</option>`).join('')}
+        ${Object.entries(formLabels).map(([id, label], index) => `<option value="${e(id)}"${index === 0 ? ' selected' : ''} lang="${e(language)}">${e(label)}</option>`).join('')}
       </select>
       <p data-score>0 correct out of 0 answered</p>
     </aside>

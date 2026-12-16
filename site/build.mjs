@@ -3,11 +3,10 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { courses } from '../content/courses.mjs'
 import { guides } from '../content/guides.mjs'
-import { verbs } from '../content/german-verbs.mjs'
-import { formLabels } from './assets/verb-logic.js'
+import { verbCourses } from '../content/verb-courses.mjs'
 import {
   courseCards, coursePage, coursePath, escape, gamePath, guideCards, guidePage, guidePath,
-  homePage, intro, layout, lessonPage, lessonPath, linksFrom, selfHostPage, trainerPage,
+  homePage, intro, layout, lessonPage, lessonPath, linksFrom, practicePage, selfHostPage, trainerPage,
 } from './templates.mjs'
 
 export const dist = fileURLToPath(new URL('../dist', import.meta.url))
@@ -60,12 +59,18 @@ export function build({ output = dist, siteUrl = process.env.SITE_URL, redirectS
       : layout({ title, description, body: body(links), section, links, script }))
   }
 
-  page('', 'Learn how languages work', 'Free beginner German, French, Spanish, and Italian lessons, a German verb trainer, and study guides.',
-    links => homePage(courses, guides, links))
-  const coursesDescription = 'Explore four beginner courses, each with ten short lessons and quick checks.'
+  page('', 'Learn how languages work', 'Free beginner courses, verb practice, and study guides for six languages.',
+    links => homePage(courses, guides, links), undefined, 'globe.js')
+  const coursesDescription = 'Explore six beginner courses with short lessons and quick checks.'
   page('courses', 'Courses', coursesDescription,
     links => intro('Courses', coursesDescription) + courseCards(courses, links, 'h2'), 'courses')
+  const practiceDescription = 'Practice conjugating common verbs in every LangCentral course language.'
+  page('practice', 'Verb trainer', practiceDescription, links => practicePage(courses, verbCourses, links), 'game')
   for (const course of courses) {
+    const trainer = verbCourses[course.id]
+    if (trainer?.language !== course.language) throw new Error('Missing verb trainer for ' + course.id)
+    page(gamePath(course), course.name + ' verb trainer', 'Practice conjugating common ' + course.name + ' verbs.',
+      links => trainerPage(course, trainer, links), 'game', 'trainer.js')
     page(coursePath(course), course.name, course.summary, links => coursePage(course, links), 'courses')
     for (const [index, lesson] of course.lessons.entries()) {
       page(lessonPath(course, lesson), lesson.title, lesson.summary,
@@ -82,8 +87,6 @@ export function build({ output = dist, siteUrl = process.env.SITE_URL, redirectS
     }
     page(guidePath(guide), guide.title, guide.summary, links => guidePage(guide, course, links), 'blog')
   }
-  page(gamePath, 'German verb trainer', 'Practice conjugating common German verbs across nine verb forms.',
-    links => trainerPage(formLabels, verbs, links), 'game', 'trainer.js')
   page('self-host', 'Self-host LangCentral', 'Download the source and host your own copy of LangCentral.', selfHostPage)
   const privacy = 'LangCentral’s exercises run in your browser. The site code sets no cookies and sends no answers or scores to a server. Your trainer score resets when you reload the page.'
   page('privacy', 'Privacy', privacy, () => intro('Privacy', privacy) +
@@ -101,12 +104,12 @@ export function build({ output = dist, siteUrl = process.env.SITE_URL, redirectS
     '<a class="button" href="' + errorLinks.page('courses') + '">Browse courses</a>' }))
 
   for (const asset of ['icon.png', 'langcentral-logo.svg', 'github-mark.svg', 'github-mark-LICENSE.txt', 'dm-sans.woff2',
-    'dm-sans-OFL.txt', 'styles.css', 'lesson.js', 'trainer.js', 'verb-logic.js']) {
+    'dm-sans-OFL.txt', 'styles.css', 'lesson.js', 'trainer.js', 'verb-logic.js', 'globe.js', 'globe-motion.js']) {
     const target = join(output, 'assets', asset)
     mkdirSync(dirname(target), { recursive: true })
     copyFileSync(new URL('./assets/' + asset, import.meta.url), target)
   }
-  write('assets/verbs.js', 'export const verbs = ' + JSON.stringify(verbs) + '\n')
+  write('assets/verbs.js', 'export const verbCourses = ' + JSON.stringify(verbCourses) + '\n')
   write('.nojekyll', '')
   if (site) {
     const urls = pages.map(route => '<url><loc>' + escape(new URL(route ? route + '/' : '', site)) + '</loc></url>')

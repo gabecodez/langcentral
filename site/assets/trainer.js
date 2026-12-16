@@ -1,7 +1,8 @@
-import { verbs } from './verbs.js'
+import { verbCourses } from './verbs.js'
 import { isAnswer, makeQuestions, nextQuestion } from './verb-logic.js'
 
 const trainer = document.querySelector('[data-trainer]')
+const config = verbCourses[trainer.dataset.course]
 const form = trainer.querySelector('form')
 const input = form.elements.answer
 const result = form.querySelector('[data-result]')
@@ -20,7 +21,7 @@ let correctCount = 0
 let totalCount = 0
 
 function advance() {
-  current = nextQuestion(makeQuestions(verbs, { infinitive: verbFilter.value, form: tenseFilter.value }), current?.id)
+  current = nextQuestion(makeQuestions(config, { infinitive: verbFilter.value, form: tenseFilter.value }), current?.id)
   answered = false
   tense.textContent = current?.tense ?? ''
   prompt.textContent = current?.prompt ?? 'No matching forms'
@@ -37,9 +38,9 @@ form.addEventListener('submit', event => {
   if (!current || answered || !input.value.trim()) return
   answered = true
   totalCount += 1
-  const correct = isAnswer(input.value, current.answer)
+  const correct = isAnswer(input.value, current.answer, config.language)
   if (correct) correctCount += 1
-  result.textContent = correct ? 'Correct.' : 'Correct form: ' + current.answer
+  result.textContent = correct ? 'Correct.' : 'Possible answer: ' + [current.answer].flat().join(' / ')
   result.dataset.status = correct ? 'correct' : 'retry'
   score.textContent = correctCount + ' correct out of ' + totalCount + ' answered'
   submit.disabled = true

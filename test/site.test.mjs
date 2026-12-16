@@ -4,7 +4,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { build } from '../site/build.mjs'
-import { verbs } from '../content/german-verbs.mjs'
+import { verbCourses } from '../content/verb-courses.mjs'
+import { makeGlobe, scatterGlobe, stepGlobe } from '../site/assets/globe-motion.js'
 import { isAnswer, makeQuestions, nextQuestion } from '../site/assets/verb-logic.js'
 import { escape, groupLessons } from '../site/templates.mjs'
 import { courses } from '../content/courses.mjs'
@@ -13,20 +14,26 @@ test('publishes only linked static assets, including under a project subpath', (
   const output = mkdtempSync(join(tmpdir(), 'langcentral-site-test-'))
   try {
     const origin = 'https://example.test'
-    const base = '/langcentral-web/'
+    const base = '/langcentral/'
     const routes = build({ output, siteUrl: origin + base })
     const files = readdirSync(output, { recursive: true, withFileTypes: true })
       .filter(entry => entry.isFile()).map(entry => join(entry.parentPath, entry.name))
     const lessonCount = courses.reduce((count, course) => count + course.lessons.length, 0)
-    assert.ok(lessonCount >= 40)
-    assert.equal(routes.length, 9 + courses.length + lessonCount)
-    for (const id of ['german', 'french', 'spanish', 'italian']) {
+    assert.ok(lessonCount >= 80)
+    assert.equal(routes.length, 9 + courses.length * 2 + lessonCount)
+    assert.ok(routes.includes('practice'))
+    for (const { id, language } of courses) {
       assert.ok(routes.includes('courses/' + id + '/introductions'))
+      const route = 'courses/' + id + '/verb-game'
+      assert.ok(routes.includes(route))
+      const trainer = readFileSync(join(output, route, 'index.html'), 'utf8')
+      assert.ok(trainer.includes('data-course="' + id + '"'))
+      assert.ok(trainer.includes('name="answer" lang="' + language + '"'))
     }
     assert.equal(files.filter(file => file.endsWith('.html')).length, routes.length + 1)
-    assert.equal(files.length, routes.length + 15)
+    assert.equal(files.length, routes.length + 17)
     for (const asset of ['icon.png', 'langcentral-logo.svg', 'github-mark.svg', 'github-mark-LICENSE.txt', 'dm-sans.woff2',
-      'dm-sans-OFL.txt', 'styles.css', 'trainer.js', 'verb-logic.js', 'lesson.js', 'verbs.js']) {
+      'dm-sans-OFL.txt', 'styles.css', 'trainer.js', 'verb-logic.js', 'lesson.js', 'verbs.js', 'globe.js', 'globe-motion.js']) {
       assert.ok(existsSync(join(output, 'assets', asset)), asset)
     }
     for (const route of [...routes, 'invalid/deep']) {
@@ -51,6 +58,10 @@ test('publishes only linked static assets, including under a project subpath', (
         assert.ok(existsSync(target), file + ' → ' + link)
       }
     }
+    const home = readFileSync(join(output, 'index.html'), 'utf8')
+    assert.match(home, /<figure[^>]+data-globe>/)
+    assert.match(home, /<button[^>]+data-globe-toggle/)
+    assert.match(home, /<script type="module" src="assets\/globe\.js">/)
     const selfHost = readFileSync(join(output, 'self-host/index.html'), 'utf8')
     assert.ok(selfHost.includes('https://github.com/gabecodez/langcentral-web/archive/refs/heads/main.zip'))
     assert.ok(selfHost.includes('npm run build'))
@@ -70,6 +81,8 @@ test('redirect builds preserve known course and lesson paths', () => {
     build({ output, siteUrl, redirectSiteUrl })
     const lesson = readFileSync(join(output, 'courses/french/introductions/index.html'), 'utf8')
     assert.ok(lesson.includes('content="0; url=' + redirectSiteUrl + 'courses/french/introductions/"'))
+    const trainer = readFileSync(join(output, 'courses/dutch/verb-game/index.html'), 'utf8')
+    assert.ok(trainer.includes('href="' + redirectSiteUrl + 'courses/dutch/verb-game/"'))
     assert.ok(readFileSync(join(output, '404.html'), 'utf8').includes('href="' + redirectSiteUrl + '"'))
     assert.ok(!existsSync(join(output, 'assets')))
     assert.throws(() => build({ output, siteUrl, redirectSiteUrl: siteUrl }), /distinct/)
@@ -93,11 +106,12 @@ test('lesson check indexes and escaping stay valid', () => {
 })
 
 test('verb trainer preserves the source forms and avoids an immediate repeat', () => {
-  const all = makeQuestions(verbs)
-  assert.equal(verbs.length, 20)
+  const german = verbCourses.german
+  const all = makeQuestions(german)
+  assert.equal(german.verbs.length, 20)
   assert.equal(new Set(all.map(question => question.id)).size, all.length)
   assert.ok(all.every(question => question.tense && question.answer && !question.prompt.startsWith('undefined')))
-  const pool = makeQuestions(verbs, { infinitive: 'sein', form: 'präsens' })
+  const pool = makeQuestions(german, { infinitive: 'sein', form: 'präsens' })
   assert.equal(pool.length, 7)
   assert.equal(pool.find(question => question.id.endsWith('|ich')).answer, 'bin')
   assert.notEqual(nextQuestion(pool, pool[0].id, () => 0).id, pool[0].id)
@@ -105,4 +119,56 @@ test('verb trainer preserves the source forms and avoids an immediate repeat', (
   assert.ok(isAnswer('  BIST   GEWESEN ', 'bist gewesen'))
   assert.ok(isAnswer('ha\u0308tte', 'hätte'))
   assert.ok(!isAnswer('hatte', 'hätte'))
+})
+
+test('every course has a filterable trainer with appropriate forms and language', () => {
+  assert.deepEqual(Object.keys(verbCourses).sort(), courses.map(course => course.id).sort())
+  for (const course of courses) {
+    const profile = verbCourses[course.id]
+    assert.equal(profile.language, course.language)
+    assert.ok(profile.verbs.length >= 10)
+    const all = makeQuestions(profile)
+    assert.equal(new Set(all.map(item => item.id)).size, all.length)
+    for (const tense of Object.keys(profile.formLabels)) {
+      assert.ok(makeQuestions(profile, { form: tense }).length >= profile.verbs.length)
+    }
+    for (const item of all) {
+      assert.ok(item.tense && !item.prompt.startsWith('undefined'))
+      assert.ok([item.answer].flat().every(answer => typeof answer === 'string' && answer.trim()))
+    }
+  }
+
+  const examples = [
+    ['french', 'aller', 'past', '1', 'suis allée'],
+    ['spanish', 'leer', 'past', '3', 'leyó'],
+    ['italian', 'andare', 'past', '1', 'sono andata'],
+    ['portuguese', 'ter', 'present', '5', 'têm'],
+    ['dutch', 'gaan', 'past', '1', 'ben gegaan'],
+  ]
+  for (const [course, infinitive, form, subject, answer] of examples) {
+    const profile = verbCourses[course]
+    const prompt = makeQuestions(profile, { infinitive, form }).find(item => item.id.endsWith('|' + subject))
+    assert.ok(isAnswer(answer, prompt.answer, profile.language), course + ' ' + answer)
+  }
+})
+
+test('the globe rotates, repels nearby glyphs, and recovers after a click', () => {
+  const globe = makeGlobe()
+  stepGlobe(globe, 0, null)
+  const point = globe.points[25]
+  const original = point.sx
+  stepGlobe(globe, .016, null)
+  assert.notEqual(point.sx, original)
+
+  const pointer = { x: point.sx - .25, y: point.sy }
+  for (let i = 0; i < 12; i++) stepGlobe(globe, .016, pointer)
+  assert.ok(point.dx > .04)
+
+  scatterGlobe(globe, () => .5)
+  assert.ok(globe.spin > 3)
+  const speed = Math.hypot(point.vx, point.vy)
+  assert.ok(speed > 1)
+  for (let i = 0; i < 260; i++) stepGlobe(globe, .016, null)
+  assert.ok(globe.spin < .01)
+  assert.ok(globe.points.every(glyph => Math.hypot(glyph.dx, glyph.dy) < .01))
 })
