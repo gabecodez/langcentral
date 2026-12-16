@@ -33,7 +33,7 @@ Run `npm test` after making changes. Tests cover the generated link graph, proje
 
 The earlier website used PHP, MySQL, and media files stored separately. This edition uses original beginner lessons and guides plus the conjugation data available in source. The old database and media were unavailable for migration. Exercise answers and scores stay in memory in the visitor’s browser.
 
-The original [wordmark](https://web.archive.org/web/20250124090039id_/https://www.langcentral.net/images/logos/langcentrallogoweb.svg) and [favicon](https://web.archive.org/web/20250124090039id_/https://www.langcentral.net/images/favicon/langcentralfavicon.png) were recovered from the January 2025 LangCentral archive and are served locally.
+The [original wordmark artwork](https://web.archive.org/web/20250124090039id_/https://www.langcentral.net/images/logos/langcentrallogoweb.svg) and [favicon](https://web.archive.org/web/20250124090039id_/https://www.langcentral.net/images/favicon/langcentralfavicon.png) were recovered from the January 2025 LangCentral archive. The current wordmark retains the original outlines with aligned rows, consistent spacing, and simplified SVG markup. Both assets are served locally.
 
 ## Licenses
 

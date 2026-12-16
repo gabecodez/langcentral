@@ -19,7 +19,7 @@ test('publishes only linked static assets, including under a project subpath', (
       .filter(entry => entry.isFile()).map(entry => join(entry.parentPath, entry.name))
     const lessonCount = courses.reduce((count, course) => count + course.lessons.length, 0)
     assert.ok(lessonCount >= 40)
-    assert.equal(routes.length, 8 + courses.length + lessonCount)
+    assert.equal(routes.length, 9 + courses.length + lessonCount)
     for (const id of ['german', 'french', 'spanish', 'italian']) {
       assert.ok(routes.includes('courses/' + id + '/introductions'))
     }
@@ -45,6 +45,9 @@ test('publishes only linked static assets, including under a project subpath', (
         assert.ok(existsSync(target), file + ' → ' + link)
       }
     }
+    const selfHost = readFileSync(join(output, 'self-host/index.html'), 'utf8')
+    assert.ok(selfHost.includes('https://github.com/gabecodez/langcentral-web/archive/refs/heads/main.zip'))
+    assert.ok(selfHost.includes('npm run build'))
     const sitemap = readFileSync(join(output, 'sitemap.xml'), 'utf8')
     assert.equal((sitemap.match(/<loc>/g) ?? []).length, routes.length)
     assert.ok(sitemap.includes(origin + base + 'courses/german/verb-game/'))

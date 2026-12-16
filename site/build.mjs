@@ -7,7 +7,7 @@ import { verbs } from '../content/german-verbs.mjs'
 import { formLabels } from './assets/verb-logic.js'
 import {
   courseCards, coursePage, coursePath, escape, gamePath, guideCards, guidePage, guidePath,
-  homePage, intro, layout, lessonPage, lessonPath, linksFrom, trainerPage,
+  homePage, intro, layout, lessonPage, lessonPath, linksFrom, selfHostPage, trainerPage,
 } from './templates.mjs'
 
 export const dist = fileURLToPath(new URL('../dist', import.meta.url))
@@ -84,6 +84,7 @@ export function build({ output = dist, siteUrl = process.env.SITE_URL, redirectS
   }
   page(gamePath, 'German verb trainer', 'Practice conjugating common German verbs across nine verb forms.',
     links => trainerPage(formLabels, verbs, links), 'game', 'trainer.js')
+  page('self-host', 'Self-host LangCentral', 'Download the source and host your own copy of LangCentral.', selfHostPage)
   const privacy = 'LangCentral’s exercises run in your browser. The site code sets no cookies and sends no answers or scores to a server. Your trainer score resets when you reload the page.'
   page('privacy', 'Privacy', privacy, () => intro('Privacy', privacy) +
     '<p class="reading">The hosting provider may log requests for security and operations. External reference links are governed by their own sites.</p>')

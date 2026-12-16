@@ -4,6 +4,7 @@ export const coursePath = course => 'courses/' + course.id
 export const lessonPath = (course, lesson) => coursePath(course) + '/' + lesson.id
 export const guidePath = guide => 'blog/' + guide.id
 export const gamePath = 'courses/german/verb-game'
+export const sourceUrl = 'https://github.com/gabecodez/langcentral-web'
 
 const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }
 export const escape = value => String(value).replace(/[&<>"']/g, character => entities[character])
@@ -43,6 +44,7 @@ export function layout({ title, description, section, links, body, script }) {
         ${nav('courses', 'courses', 'Courses')}
         ${nav('game', gamePath, 'Verb trainer')}
         ${nav('blog', 'blog', 'Blog')}
+        <a href="${sourceUrl}">GitHub</a>
       </nav>
     </div>
   </header>
@@ -50,7 +52,7 @@ export function layout({ title, description, section, links, body, script }) {
   <footer class="site-footer">
     <div class="wrap footer-inner">
       <a class="wordmark footer-brand" href="${links.page('')}" aria-label="LangCentral home"><img src="${links.asset('langcentral-logo.svg')}" width="96" height="39" alt="LangCentral"></a>
-      <span><a href="${links.page('privacy')}">Privacy</a> <a href="https://creativecommons.org/licenses/by/4.0/">Content license</a></span>
+      <span><a href="${links.page('self-host')}">Self-host</a> <a href="${links.page('privacy')}">Privacy</a> <a href="https://creativecommons.org/licenses/by/4.0/">Content license</a></span>
     </div>
   </footer>
 </body>
@@ -121,6 +123,30 @@ export function groupLessons(course) {
   return course.units.map(([title], i) => ({
     title, start: starts[i] + 1, lessons: course.lessons.slice(starts[i], starts[i + 1]),
   }))
+}
+
+export function selfHostPage() {
+  return `<article class="reading self-host">
+    ${intro('Self-host LangCentral', 'Run a copy on your computer or publish it with any static website host.')}
+    <div class="actions">
+      <a class="button" href="${sourceUrl}">View source on GitHub</a>
+      <a class="button secondary" href="${sourceUrl}/archive/refs/heads/main.zip">Download source ZIP</a>
+    </div>
+    <section class="explanation">
+      <h2>Run it locally</h2>
+      <p>Install Node.js 22 or later. Clone the repository, or unzip the download and open its folder in a terminal.</p>
+      <pre><code>git clone ${sourceUrl}.git
+cd langcentral-web
+npm run build
+npm run preview</code></pre>
+      <p>The preview opens at <code>http://127.0.0.1:4173/</code>. If you used the ZIP, start with <code>npm run build</code> in the unzipped folder.</p>
+    </section>
+    <section class="explanation">
+      <h2>Publish your copy</h2>
+      <p>Set <code>SITE_URL</code> to the public address, including any subdirectory, before building. Upload the generated <code>dist/</code> folder to a static host. Configure it to use <code>404.html</code> for missing pages.</p>
+      <p>The code is MIT-licensed, and the learning content is available under CC BY 4.0. The build runs without a database or npm dependencies.</p>
+    </section>
+  </article>`
 }
 
 export function coursePage(course, links) {
