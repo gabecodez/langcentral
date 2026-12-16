@@ -63,7 +63,7 @@ test('publishes only linked static assets, including under a project subpath', (
     assert.match(home, /<button[^>]+data-globe-toggle/)
     assert.match(home, /<script type="module" src="assets\/globe\.js">/)
     const selfHost = readFileSync(join(output, 'self-host/index.html'), 'utf8')
-    assert.ok(selfHost.includes('https://github.com/gabecodez/langcentral-web/archive/refs/heads/main.zip'))
+    assert.ok(selfHost.includes('https://github.com/gabecodez/langcentral/archive/refs/heads/main.zip'))
     assert.ok(selfHost.includes('npm run build'))
     const sitemap = readFileSync(join(output, 'sitemap.xml'), 'utf8')
     assert.equal((sitemap.match(/<loc>/g) ?? []).length, routes.length)

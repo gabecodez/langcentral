@@ -4,7 +4,7 @@ export const coursePath = course => 'courses/' + course.id
 export const lessonPath = (course, lesson) => coursePath(course) + '/' + lesson.id
 export const guidePath = guide => 'blog/' + guide.id
 export const gamePath = course => coursePath(course) + '/verb-game'
-export const sourceUrl = 'https://github.com/gabecodez/langcentral-web'
+export const sourceUrl = 'https://github.com/gabecodez/langcentral'
 
 const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }
 export const escape = value => String(value).replace(/[&<>"']/g, character => entities[character])
@@ -157,7 +157,7 @@ export function selfHostPage() {
       <h2>Run it locally</h2>
       <p>Install Node.js 22 or later. Clone the repository, or unzip the download and open its folder in a terminal.</p>
       <pre><code>git clone ${sourceUrl}.git
-cd langcentral-web
+cd langcentral
 npm run build
 npm run preview</code></pre>
       <p>The preview opens at <code>http://127.0.0.1:4173/</code>. If you used the ZIP, start with <code>npm run build</code> in the unzipped folder.</p>
