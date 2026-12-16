@@ -1,4 +1,5 @@
 import { foundation as a, makeCourse as course, reading as r } from './course-builder.mjs'
+import { latinDepth } from './related-course-depth.mjs'
 
 export const mexicanSpanish = course({
   id: 'mexican-spanish', name: 'Mexican Spanish', native: 'Español de México', language: 'es-MX', flag: 'mx',
@@ -41,9 +42,10 @@ export const mexicanSpanish = course({
 })
 
 export const latin = course({
+  extension: latinDepth,
   id: 'latin', name: 'Classical and Ecclesiastical Latin', native: 'Lingua Latina', language: 'la',
   summary: 'Read shared Latin grammar through Classical prose and Ecclesiastical texts, with separate pronunciation lessons.',
-  units: [['Shared foundations', 'introductions'], ['Classical and Ecclesiastical pronunciation', 'classical-pronunciation']],
+  units: [['Shared foundations', 'introductions'], ['Classical and Ecclesiastical pronunciation', 'classical-pronunciation'], ['Dictionary skills', 'read-four-principal-parts']],
   references: [
     ['Dickinson College Commentaries, Allen and Greenough’s Latin Grammar', 'https://dcc.dickinson.edu/grammar/latin/'],
     ['Dickinson College Commentaries, Caesar’s Gallic War', 'https://dcc.dickinson.edu/caesar/book-1/chapter-1-1'],

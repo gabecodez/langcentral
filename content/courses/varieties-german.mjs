@@ -1,6 +1,11 @@
 import { foundation as a, makeCourse as course, reading as r } from './course-builder.mjs'
+import { bavarianDepth } from './bavarian-depth.mjs'
+import { swabianDepth } from './swabian-depth.mjs'
+import { swissGermanDepth } from './related-course-depth.mjs'
 
 export const bavarian = course({
+  extension: bavarianDepth,
+  units: [['Core Bavarian', 'introductions'], ['Sounds and everyday situations', 'home-and-direction']],
   id: 'bavarian', name: 'Bavarian', native: 'Boarisch', language: 'bar', flag: 'de-by',
   summary: 'Learn Central Bavarian forms used in parts of Upper Bavaria, with notes on local variation.',
   references: [
@@ -44,6 +49,8 @@ export const bavarian = course({
 })
 
 export const swabian = course({
+  extension: swabianDepth,
+  units: [['Core Swabian', 'introductions'], ['Listening, questions, and errands', 'hear-hoim-and-koi']],
   id: 'swabian', name: 'Swabian', native: 'Schwäbisch', language: 'swg',
   summary: 'Read and use introductory Stuttgart-area Swabian forms with examples of spelling variation.',
   references: [
@@ -84,6 +91,7 @@ export const swabian = course({
 })
 
 export const swissGerman = course({
+  extension: swissGermanDepth,
   id: 'swiss-german', name: 'Swiss German', native: 'Züritüütsch', language: 'gsw', flag: 'ch',
   summary: 'Learn Zürich-area Swiss German and compare it with Swiss Standard German in written settings.',
   references: [

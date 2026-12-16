@@ -1,6 +1,10 @@
 import { foundation as a, makeCourse as course, reading as r } from './course-builder.mjs'
+import { esperantoDepth } from './esperanto-depth.mjs'
+import { tokiPonaDepth } from './related-course-depth.mjs'
 
 export const esperanto = course({
+  extension: esperantoDepth,
+  units: [['Core sentence patterns', 'introductions'], ['Sounds, questions, and possession', 'accented-letters-and-stress']],
   id: 'esperanto', name: 'Esperanto', native: 'Esperanto', language: 'eo', flag: 'eo',
   summary: 'Learn Esperanto’s regular endings and move from short conversations to reading and discussion.',
   references: [
@@ -40,6 +44,7 @@ export const esperanto = course({
 })
 
 export const tokiPona = course({
+  extension: tokiPonaDepth,
   id: 'toki-pona', name: 'Toki Pona', native: 'toki pona', language: 'tok',
   summary: 'Learn the common Latin-alphabet writing, core particles, and how to express precise ideas with a small vocabulary.',
   references: [

@@ -1,27 +1,34 @@
-function dialect(language, negative, subject, rows, description) {
+function dialect(language, negative, subject, familiar, rows, description) {
   return {
     language, characters: 'äöüß', description,
-    formLabels: { present: subject + ' (present)', negative: subject + ' (negative)' },
-    rows: rows.map(([verb, forms]) => [verb, forms, forms.split('/').map(form => form + ' ' + negative).join('/')]),
+    formLabels: { present: subject + ' (present)', negative: subject + ' (negative)', familiar: familiar + ' (present)' },
+    rows: rows.map(([verb, forms, second]) => [verb, forms, forms.split('/').map(form => form + ' ' + negative).join('/'), second]),
   }
 }
 
 export const additionalVerbData = {
-  bavarian: dialect('bar', 'ned', 'i', [
-    ['sei (be)', 'i bin'], ['ham (have)', 'i hab/i hoab'], ['geh (go)', 'i geh'],
-    ['kemma (come)', 'i kimm'], ['mögn (like)', 'i mog'], ['wissen (know)', 'i woaß'],
-    ['machn (do)', 'i mach'], ['kenna (can)', 'i ko'],
-  ], 'Write the whole phrase with i. Use ned for the negative in this Central Bavarian model.'),
-  swabian: dialect('swg', 'net', 'i', [
-    ['sei (be)', 'i ben'], ['ha (have)', 'i han'], ['macha (do)', 'i mach'],
-    ['komma (come)', 'i komm/i kumm'], ['ganga (go)', 'i gang'], ['wissa (know)', 'i weiß/i woiss'],
-    ['schaffa (work)', 'i schaff'], ['kenna (can)', 'i ka/i kann'],
-  ], 'Write the whole phrase with i. The questions use familiar Swabian model spellings and net for the negative.'),
-  'swiss-german': dialect('gsw', 'nöd', 'ich', [
-    ['sii (be)', 'ich bi'], ['haa (have)', 'ich ha'], ['mache (do)', 'ich mach'],
-    ['choo (come)', 'ich chume'], ['gaa (go)', 'ich gang'], ['wüsse (know)', 'ich weiss'],
-    ['schaffe (work)', 'ich schaffe'], ['chönne (can)', 'ich cha'],
-  ], 'Write the whole phrase with ich. Use nöd for the negative in this Zürich German model.'),
+  bavarian: dialect('bar', 'ned', 'i', 'du', [
+    ['sei (be)', 'i bin', 'du bist/du bisd'], ['ham (have)', 'i hab/i hoab/i hob', 'du host/du hast'],
+    ['geh (go)', 'i geh', 'du gehst'], ['kemma (come)', 'i kimm', 'du kimmst'],
+    ['mögn (like)', 'i mog', 'du mogst'], ['wissen (know)', 'i woaß', 'du woaßt'],
+    ['machn (do)', 'i mach', 'du machst'], ['kenna (can)', 'i ko', 'du kannst/du konnst'],
+    ['sogn (say)', 'i sog', 'du sogst'], ['doa (do)', 'i dua', 'du duasd/du duast'],
+    ['seng (see)', 'i sigg', 'du siggsd/du siggst'],
+  ], 'Write the whole phrase with i or du as shown. Use ned for the negative in this Central Bavarian model.'),
+  swabian: dialect('swg', 'net', 'i', 'du', [
+    ['sei (be)', 'i ben', 'du bisch'], ['ha (have)', 'i han', 'du hosch'],
+    ['macha (do)', 'i mach', 'du machsch'], ['komma (come)', 'i komm/i kumm', 'du kommsch/du kummsch'],
+    ['ganga (go)', 'i gang', 'du gangsch/du gesch'], ['wissa (know)', 'i weiß/i woiss', 'du woisch/du weißt'],
+    ['schaffa (work)', 'i schaff', 'du schaffsch'], ['kenna (can)', 'i ka/i kann', 'du kasch/du kannsch'],
+    ['kaufa (buy)', 'i kauf', 'du kaufsch'], ['höra (hear)', 'i hör', 'du hörsch'], ['wohna (live)', 'i wohn', 'du wohnsch'],
+  ], 'Write the whole phrase with i or du. The examples use Swabian model spellings and net for the negative.'),
+  'swiss-german': dialect('gsw', 'nöd', 'ich', 'du', [
+    ['sii (be)', 'ich bi', 'du bisch'], ['haa (have)', 'ich ha', 'du häsch'],
+    ['mache (do)', 'ich mach', 'du machsch'], ['choo (come)', 'ich chume', 'du chunsch'],
+    ['gaa (go)', 'ich gang', 'du gasch/du gaasch'], ['wüsse (know)', 'ich weiss', 'du weisch'],
+    ['schaffe (work)', 'ich schaffe', 'du schaffsch'], ['chönne (can)', 'ich cha', 'du chasch'],
+    ['luege (look)', 'ich luege', 'du luegsch'], ['rede (talk)', 'ich rede', 'du redsch'],
+  ], 'Write the whole phrase with ich or du. Use nöd for the negative in this Zürich German model.'),
   'african-french': {
     language: 'fr', characters: 'àâçéèêëîïôùûüœ',
     description: 'Practice widely used French forms in situational phrases from the course. Type the whole phrase, including je or j’.',
@@ -61,17 +68,18 @@ export const additionalVerbData = {
   },
   esperanto: {
     language: 'eo', characters: 'ĉĝĥĵŝŭ',
-    description: 'Replace the infinitive ending with the tense or mood ending shown. You can leave out the subject.',
-    formLabels: { present: 'Present (-as)', past: 'Past (-is)', future: 'Future (-os)', conditional: 'Conditional (-us)' },
-    rows: ['esti', 'havi', 'lerni', 'legi', 'skribi', 'fari', 'iri', 'manĝi', 'trinki', 'aŭdi']
-      .map(verb => [verb, ...['as', 'is', 'os', 'us'].map(ending => verb.slice(0, -1) + ending)]),
+    description: 'Replace the infinitive ending with the requested tense, mood, or active participle ending.',
+    formLabels: { present: 'Present (-as)', past: 'Past (-is)', future: 'Future (-os)', conditional: 'Conditional (-us)',
+      volitive: 'Request or wish (-u)', ongoing: 'Ongoing active participle (-anta)', finished: 'Completed active participle (-inta)' },
+    rows: ['esti', 'havi', 'lerni', 'legi', 'skribi', 'fari', 'iri', 'manĝi', 'trinki', 'aŭdi', 'fermi', 'malfermi', 'sendi', 'varmigi', 'varmiĝi', 'raporti']
+      .map(verb => [verb, ...['as', 'is', 'os', 'us', 'u', 'anta', 'inta'].map(ending => verb.slice(0, -1) + ending)]),
   },
   'toki-pona': {
     language: 'tok', characters: '',
     description: 'Write the whole sentence with its subject. Practice omitting li after bare mi and keeping li after ona.',
-    formLabels: { first: 'I do this', third: 'They do this', negative: 'I do not do this' },
-    rows: ['moku', 'lape', 'lukin', 'toki', 'pali', 'tawa', 'kama', 'musi', 'awen', 'pana']
-      .map(verb => [verb, 'mi ' + verb, 'ona li ' + verb, 'mi ' + verb + ' ala']),
+    formLabels: { first: 'I do this', third: 'They do this', negative: 'I do not do this', desire: 'I want to do this' },
+    rows: ['moku', 'lape', 'lukin', 'toki', 'pali', 'tawa', 'kama', 'musi', 'awen', 'pana', 'kute', 'alasa']
+      .map(verb => [verb, 'mi ' + verb, 'ona li ' + verb, 'mi ' + verb + ' ala', 'mi wile ' + verb]),
   },
   russian: {
     language: 'ru', script: true,
@@ -121,13 +129,13 @@ export const additionalVerbData = {
   latin: {
     language: 'la', characters: 'āēīōū',
     description: 'Type the requested Latin verb form. The listed forms with or without teaching macrons are accepted.',
-    formLabels: { first: 'Present, I', third: 'Present, he/she/it', perfect: 'Perfect, I' },
+    formLabels: { first: 'Present, I', third: 'Present, he/she/it', perfect: 'Perfect, I', imperfect: 'Imperfect, I' },
     rows: [
-      ['amāre', 'amō/amo', 'amat', 'amāvī/amavi'], ['portāre', 'portō/porto', 'portat', 'portāvī/portavi'],
-      ['docēre', 'doceō/doceo', 'docet', 'docuī/docui'], ['vidēre', 'videō/video', 'videt', 'vīdī/vidi'],
-      ['legere', 'legō/lego', 'legit', 'lēgī/legi'], ['audīre', 'audiō/audio', 'audit', 'audīvī/audivi'],
-      ['venīre', 'veniō/venio', 'venit', 'vēnī/veni'], ['dare', 'dō/do', 'dat', 'dedī/dedi'],
-      ['facere', 'faciō/facio', 'facit', 'fēcī/feci'], ['esse', 'sum', 'est', 'fuī/fui'],
+      ['amāre', 'amō/amo', 'amat', 'amāvī/amavi', 'amābam/amabam'], ['portāre', 'portō/porto', 'portat', 'portāvī/portavi', 'portābam/portabam'],
+      ['docēre', 'doceō/doceo', 'docet', 'docuī/docui', 'docēbam/docebam'], ['vidēre', 'videō/video', 'videt', 'vīdī/vidi', 'vidēbam/videbam'],
+      ['legere', 'legō/lego', 'legit', 'lēgī/legi', 'legēbam/legebam'], ['audīre', 'audiō/audio', 'audit', 'audīvī/audivi', 'audiēbam/audiebam'],
+      ['venīre', 'veniō/venio', 'venit', 'vēnī/veni', 'veniēbam/veniebam'], ['dare', 'dō/do', 'dat', 'dedī/dedi', 'dabam'],
+      ['facere', 'faciō/facio', 'facit', 'fēcī/feci', 'faciēbam/faciebam'], ['esse', 'sum', 'est', 'fuī/fui', 'eram'],
     ],
   },
   'european-portuguese': {

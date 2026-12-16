@@ -4,7 +4,14 @@ import { esperanto, tokiPona } from './constructed-languages.mjs'
 import { russian, ukrainian, czech } from './slavic-expansion.mjs'
 import { mexicanSpanish, latin, europeanPortuguese } from './regional-romance-and-latin.mjs'
 
+import { hindi, urdu, nepali } from './south-asian.mjs'
+import { norwegian, danish, flemish, spainSpanish } from './north-and-west-european.mjs'
+import { hungarian, romanian, greek } from './central-and-southern-europe.mjs'
+import { romansh, bcms } from './romansh-and-bcms.mjs'
+
 export const additionalCourses = [
   bavarian, swabian, swissGerman, africanFrench, mandarin, vietnamese, esperanto,
   tokiPona, russian, ukrainian, czech, mexicanSpanish, latin, europeanPortuguese,
+  hindi, urdu, nepali, hungarian, norwegian, flemish, spainSpanish, danish,
+  romansh, romanian, greek, bcms,
 ]

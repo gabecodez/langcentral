@@ -86,7 +86,7 @@ function languageFlag(course, links) {
 }
 
 function courseLabel(course, links) {
-  return `<p class="course-native" lang="${e(course.language)}">${languageFlag(course, links)}<span>${e(course.native)}</span></p>`
+  return `<p class="course-native" lang="${e(course.language)}">${languageFlag(course, links)}<span dir="auto">${e(course.native)}</span></p>`
 }
 
 export function courseCards(courses, links, heading = 'h3') {
@@ -103,10 +103,12 @@ export function courseCards(courses, links, heading = 'h3') {
 }
 
 const courseGroups = [
-  ['germanic', 'Germanic languages', ['german', 'bavarian', 'swabian', 'swiss-german', 'dutch', 'swedish']],
-  ['romance', 'Romance languages and Latin', ['french', 'african-french', 'spanish', 'mexican-spanish',
-    'portuguese', 'european-portuguese', 'italian', 'latin']],
-  ['slavic', 'Slavic languages', ['polish', 'russian', 'ukrainian', 'czech']],
+  ['germanic', 'Germanic languages', ['german', 'bavarian', 'swabian', 'swiss-german', 'dutch', 'flemish', 'swedish', 'norwegian', 'danish']],
+  ['romance', 'Romance languages and Latin', ['french', 'african-french', 'spanish', 'mexican-spanish', 'spain-spanish',
+    'portuguese', 'european-portuguese', 'italian', 'romanian', 'romansh', 'latin']],
+  ['slavic', 'Slavic languages', ['polish', 'russian', 'ukrainian', 'czech', 'bcms']],
+  ['central-and-southeastern-europe', 'Central and Southeastern Europe', ['hungarian', 'greek']],
+  ['south-asia', 'South Asia', ['hindi', 'urdu', 'nepali']],
   ['east-and-southeast-asia', 'East and Southeast Asia', ['japanese', 'korean', 'chinese', 'vietnamese']],
   ['constructed', 'Constructed languages', ['esperanto', 'toki-pona']],
 ]
@@ -268,7 +270,7 @@ function lessonExamples(part, language) {
   if (part.passage) {
     return part.examples.map(([passage, meaning, reading]) => `
       <div class="lesson-passage">
-        <p lang="${e(language)}">${e(passage)}</p>
+        <p lang="${e(language)}" dir="auto">${e(passage)}</p>
         <details>
           <summary>Show ${reading ? 'reading and translation' : 'translation'}</summary>
           ${reading ? `<p lang="${e(language)}">${e(reading)}</p>` : ''}
@@ -278,7 +280,7 @@ function lessonExamples(part, language) {
   }
   if (!part.examples.length) return ''
   return `<dl class="examples">${part.examples.map(([phrase, meaning, reading]) => `<div>
-    <dt lang="${e(language)}">${e(phrase)}</dt>
+    <dt lang="${e(language)}" dir="auto">${e(phrase)}</dt>
     ${reading ? `<dd class="example-reading" lang="${e(language)}">${e(reading)}</dd>` : ''}
     <dd>${e(meaning)}</dd>
   </div>`).join('')}</dl>`
@@ -303,6 +305,10 @@ export function lessonPage(course, lesson, index, links) {
       ${lessonExamples(part, course.language)}
     </section>`).join('')}
     ${lesson.practice ? `<section class="lesson-practice"><h2>Try it</h2><p>${e(lesson.practice)}</p></section>` : ''}
+    ${lesson.resources?.length ? `<section class="explanation references">
+      <h2>Further practice</h2>
+      <ul>${lesson.resources.map(([label, url]) => `<li><a href="${e(url)}">${e(label)}</a></li>`).join('')}</ul>
+    </section>` : ''}
     <section class="exercise">
       <h2>Quick check</h2>
       <form data-lesson-check data-course="${e(course.id)}" data-lesson="${e(lesson.id)}" data-answer="${check.answer}" hidden>
@@ -355,8 +361,12 @@ export function practicePage(courses, verbCourses, links) {
 }
 
 export function trainerPage(course, { formLabels, verbs, language, characters, onScreenKeyboard, description }, links) {
-  const keys = `<div class="characters" role="group" aria-label="Character keys">${characters.map(char =>
-    `<button type="button" data-char="${e(char)}"${char === ' ' ? '' : ` lang="${e(language)}"`}>${char === ' ' ? 'Space' : e(char)}</button>`).join('')}</div>`
+  const keyButtons = characters.map(char => {
+    if (char === ' ') return '<button type="button" data-char=" ">Space</button>'
+    const label = /\p{Mark}/u.test(char) ? '◌' + char : char
+    return `<button type="button" data-char="${e(char)}" lang="${e(language)}">${e(label)}</button>`
+  }).join('')
+  const keys = `<div class="characters" role="group" aria-label="Character keys">${keyButtons}</div>`
   return `<header class="page-intro">
     <a class="back-link" href="${links.page('practice')}">← All verb trainers</a>
     <h1 class="course-heading">${languageFlag(course, links)}<span>${e(course.name)} verb trainer</span></h1>
@@ -367,9 +377,9 @@ export function trainerPage(course, { formLabels, verbs, language, characters, o
   <section class="trainer" data-trainer data-course="${e(course.id)}" hidden>
     <form class="exercise" data-trainer-form>
       <p class="page-detail" data-tense></p>
-      <h2><label for="verb-answer" lang="${e(language)}" data-prompt>Verb prompt</label></h2>
+      <h2><label for="verb-answer" lang="${e(language)}" dir="auto" data-prompt>Verb prompt</label></h2>
       <p class="visually-hidden" role="status" data-announcement></p>
-      <input id="verb-answer" class="answer" name="answer" lang="${e(language)}" required autocomplete="off" spellcheck="false" placeholder="Type the verb form">
+      <input id="verb-answer" class="answer" name="answer" lang="${e(language)}" dir="auto" required autocomplete="off" spellcheck="false" placeholder="Type the verb form">
       ${onScreenKeyboard ? `<details class="script-keyboard">
         <summary>On-screen keyboard</summary>
         ${language === 'ja' ? '<p>Answers can use kana or the matching kanji spelling.</p>' : ''}
@@ -386,7 +396,7 @@ export function trainerPage(course, { formLabels, verbs, language, characters, o
       <label for="verb-filter">Verb</label>
       <select id="verb-filter" data-verb>
         <option value="">All verbs</option>
-        ${verbs.map(verb => `<option value="${e(verb.infinitive)}" lang="${e(language)}">${e(verb.infinitive)}</option>`).join('')}
+        ${verbs.map(verb => `<option value="${e(verb.infinitive)}" lang="${e(language)}" dir="auto">${e(verb.infinitive)}</option>`).join('')}
       </select>
       <label for="tense-filter">Verb form</label>
       <select id="tense-filter" data-form>

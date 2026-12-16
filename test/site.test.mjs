@@ -22,12 +22,14 @@ test('publishes only linked static assets, including under a project subpath', (
     const files = readdirSync(output, { recursive: true, withFileTypes: true })
       .filter(entry => entry.isFile()).map(entry => join(entry.parentPath, entry.name))
     const lessonCount = courses.reduce((count, course) => count + course.lessons.length, 0)
-    assert.ok(lessonCount >= 292)
+    assert.ok(lessonCount >= 442)
     assert.ok(guides.length >= 10)
     assert.equal(routes.length, 6 + guides.length + courses.length * 2 + lessonCount)
     assert.ok(routes.includes('practice'))
     const additions = ['bavarian', 'swabian', 'swiss-german', 'african-french', 'chinese', 'vietnamese', 'esperanto',
-      'toki-pona', 'russian', 'ukrainian', 'czech', 'mexican-spanish', 'latin', 'european-portuguese']
+      'toki-pona', 'russian', 'ukrainian', 'czech', 'mexican-spanish', 'latin', 'european-portuguese',
+      'hindi', 'urdu', 'nepali', 'hungarian', 'norwegian', 'flemish', 'spain-spanish', 'danish', 'romansh',
+      'romanian', 'greek', 'bcms']
     for (const id of additions) assert.ok(routes.includes('courses/' + id + '/introductions'), id)
     for (const { id, language, flag, lessons } of courses) {
       assert.ok(routes.includes('courses/' + id + '/introductions'))
@@ -57,7 +59,12 @@ test('publishes only linked static assets, including under a project subpath', (
       const c2 = readFileSync(join(output, 'courses', id, lessons.at(-1).id, 'index.html'), 'utf8')
       assert.match(c2, /C2 level, lesson/)
       assert.equal((c2.match(/class="lesson-passage"/g) ?? []).length, 2)
-      if (id === 'japanese' || id === 'korean') assert.match(trainer, /<summary>On-screen keyboard<\/summary>/)
+      if (verbCourses[id].onScreenKeyboard) assert.match(trainer, /<summary>On-screen keyboard<\/summary>/)
+      if (id === 'hindi' || id === 'nepali') assert.match(trainer, /data-char="ा" lang="[^"]+">◌ा<\/button>/)
+      if (id === 'urdu') {
+        assert.match(trainer, /name="answer" lang="ur" dir="auto"/)
+        assert.match(introLesson, /<dt lang="ur" dir="auto">/)
+      }
     }
     assert.equal(files.filter(file => file.endsWith('.html')).length, routes.length + 1)
     assert.equal(files.length, routes.length + 21 + new Set(courses.map(course => course.flag).filter(Boolean)).size)
@@ -128,9 +135,13 @@ test('redirect builds preserve known course and lesson paths', () => {
 })
 
 test('lesson check indexes and escaping stay valid', () => {
+  const expanded = new Map([
+    ['bavarian', 20], ['swabian', 20], ['esperanto', 20],
+    ['swiss-german', 14], ['toki-pona', 14], ['latin', 14],
+  ])
   assert.equal(escape('<tag attr="x"> &'), '&lt;tag attr=&quot;x&quot;&gt; &amp;')
   for (const course of courses) {
-    assert.ok(course.lessons.length >= 8)
+    assert.ok(course.lessons.length >= (expanded.get(course.id) ?? 8), course.id)
     const units = groupLessons(course)
     assert.deepEqual(units.flatMap(unit => unit.lessons), course.lessons)
     assert.deepEqual([...new Set(units.map(unit => unit.level))], levels.map(([level]) => level))
@@ -213,6 +224,23 @@ test('every course has a filterable trainer with appropriate forms and language'
     ['mexican-spanish', 'platicar', 'past', '1', 'platicaron'],
     ['latin', 'vidēre', 'perfect', '1', 'vīdī'],
     ['european-portuguese', 'ler', 'progressive', '1', 'estás a ler'],
+    ['bavarian', 'doa (do)', 'familiar', '1', 'du duasd'],
+    ['swabian', 'sei (be)', 'familiar', '1', 'du bisch'],
+    ['esperanto', 'fermi', 'volitive', '1', 'fermu'],
+    ['esperanto', 'sendi', 'finished', '1', 'sendinta'],
+    ['latin', 'legere', 'imperfect', '1', 'legebam'],
+    ['hindi', 'करना', 'habitual', '1', 'मैं करती हूँ'],
+    ['urdu', 'لکھنا', 'progressive', '1', 'میں لکھ رہی ہوں'],
+    ['nepali', 'जानु', 'present', '1', 'जान्छु'],
+    ['hungarian', 'olvas', 'definite', '1', 'olvasom'],
+    ['norwegian', 'skrive', 'past', '1', 'skreiv'],
+    ['flemish', 'wonen', 'second', '1', 'woont'],
+    ['spain-spanish', 'leer', 'perfect', '1', 'habéis leído'],
+    ['danish', 'drikke', 'past', '1', 'drak'],
+    ['romansh', 'far', 'plural', '1', 'faschain'],
+    ['romanian', 'a vorbi', 'third', '1', 'vorbește'],
+    ['greek', 'είμαι', 'second', '1', 'είσαι'],
+    ['bcms', 'pisati', 'plural', '1', 'pišu'],
   ]
   const [swedish] = makeQuestions(verbCourses.swedish, { infinitive: 'gå', form: 'present' })
   assert.equal(swedish.prompt, 'gå')
