@@ -6,7 +6,7 @@ import { guides } from '../content/guides.mjs'
 import { verbCourses } from '../content/verb-courses.mjs'
 import {
   courseCatalogue, coursePage, coursePath, escape, gamePath, guideCards, guidePage, guidePath,
-  homePage, intro, layout, lessonPage, lessonPath, linksFrom, practicePage, selfHostPage, trainerPage,
+  homePage, intro, layout, lessonPage, lessonPath, linksFrom, practicePage, privacyPage, selfHostPage, trainerPage,
 } from './templates.mjs'
 
 export const dist = fileURLToPath(new URL('../dist', import.meta.url))
@@ -76,7 +76,7 @@ export function build({ output = dist, siteUrl = process.env.SITE_URL, redirectS
     if (trainer?.language !== course.language) throw new Error('Missing verb trainer for ' + course.id)
     page(gamePath(course), course.name + ' verb trainer', trainer.description ?? 'Practice common ' + course.name + ' verb forms.',
       links => trainerPage(course, trainer, links), 'game', 'trainer.js')
-    page(coursePath(course), course.name, course.summary, links => coursePage(course, links), 'courses')
+    page(coursePath(course), course.name, course.summary, links => coursePage(course, links), 'courses', 'course-progress.js')
     for (const [index, lesson] of course.lessons.entries()) {
       page(lessonPath(course, lesson), lesson.title, lesson.summary,
         links => lessonPage(course, lesson, index, links), 'courses', 'lesson.js')
@@ -93,9 +93,8 @@ export function build({ output = dist, siteUrl = process.env.SITE_URL, redirectS
     page(guidePath(guide), guide.title, guide.summary, links => guidePage(guide, course, links), 'blog')
   }
   page('self-host', 'Self-host LangCentral', 'Download the source and host your own copy of LangCentral.', selfHostPage)
-  const privacy = 'LangCentral’s exercises run in your browser. The site code sets no cookies and sends no answers or scores to a server. Your trainer score resets when you reload the page.'
-  page('privacy', 'Privacy', privacy, () => intro('Privacy', privacy) +
-    '<p class="reading">The hosting provider may log requests for security and operations. External reference links are governed by their own sites.</p>')
+  const privacy = 'Lessons and practice run in your browser. LangCentral stores progress here and sends no answers or scores to a server. It uses no account or site cookies.'
+  page('privacy', 'Privacy', privacy, () => privacyPage(privacy), undefined, 'progress-settings.js')
   if (redirect) {
     write('404.html', movedPage(redirect))
     write('.nojekyll', '')
@@ -109,7 +108,7 @@ export function build({ output = dist, siteUrl = process.env.SITE_URL, redirectS
     '<a class="button" href="' + errorLinks.page('courses') + '">Browse courses</a>' }))
 
   for (const asset of ['icon.png', 'langcentral-logo.svg', 'github-mark.svg', 'github-mark-LICENSE.txt', 'dm-sans.woff2',
-    'dm-sans-OFL.txt', 'styles.css', 'lesson.js', 'trainer.js', 'verb-logic.js', 'globe.js', 'globe-motion.js', 'flags/LICENSE.txt', ...flags]) {
+    'dm-sans-OFL.txt', 'styles.css', 'lesson.js', 'trainer.js', 'verb-logic.js', 'globe.js', 'globe-motion.js', 'progress-store.js', 'course-progress.js', 'progress-settings.js', 'flags/LICENSE.txt', ...flags]) {
     const target = join(output, 'assets', asset)
     mkdirSync(dirname(target), { recursive: true })
     copyFileSync(new URL('./assets/' + asset, import.meta.url), target)

@@ -18,6 +18,7 @@
   --rule: #dce0eb;
   --lavender: #eceefa;
   --lavender-rule: #d5daee;
+  --complete: #19543c;
   --body: 'DM Sans', system-ui, -apple-system, sans-serif;
 }
 * { box-sizing: border-box; }
@@ -116,6 +117,10 @@ button:disabled { opacity: .6; cursor: default; }
 .level-links a:hover, .level-links a:focus-visible { background: var(--lavender); }
 .course-level { max-width: 50rem; margin-block: 1.65rem; padding-block-start: 1.3rem; border-top: 1px solid var(--rule); }
 .course-level h3 { color: var(--brand-blue); }
+.course-progress progress { width: min(100%, 18rem); height: .65rem; accent-color: var(--brand-blue); }
+.course-progress [data-progress-unavailable] { margin-top: .6rem; }
+.completed-lesson { color: var(--complete); font-size: .85rem; font-weight: 650; }
+.lesson-list .completed-lesson { margin-inline-start: .45rem; }
 .course-unit { margin-block: 1.15rem 1.6rem; }
 .course-unit h4 { margin-block: 0 .45rem; color: var(--ink); font-size: 1.02rem; }
 .lesson-practice { margin: 1.75rem 0; padding-inline-start: 1rem; border-inline-start: 3px solid var(--brand-lavender); }
@@ -143,7 +148,7 @@ button:disabled { opacity: .6; cursor: default; }
 .exercise form + details { margin-top: .8rem; }
 .feedback:empty { display: none; }
 .feedback { margin: .6rem 0 0; font-weight: 650; }
-.feedback[data-status=correct] { color: #19543c; }
+.feedback[data-status=correct] { color: var(--complete); }
 .feedback[data-status=retry] { color: #813d22; }
 .lesson-nav { display: flex; justify-content: space-between; gap: .85rem; margin-top: 1.5rem; }
 .trainer { display: grid; grid-template-columns: minmax(0, 2fr) minmax(230px, 1fr); gap: 1rem; max-width: 55rem; }

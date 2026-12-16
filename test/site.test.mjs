@@ -7,6 +7,7 @@ import { build } from '../site/build.mjs'
 import { verbCourses } from '../content/verb-courses.mjs'
 import { makeGlobe, scatterGlobe, stepGlobe } from '../site/assets/globe-motion.js'
 import { isAnswer, makeQuestions, nextQuestion } from '../site/assets/verb-logic.js'
+import { resumeLesson } from '../site/assets/progress-store.js'
 import { escape, groupLessons } from '../site/templates.mjs'
 import { courses } from '../content/courses.mjs'
 import { levels } from '../content/courses/levels.mjs'
@@ -42,6 +43,12 @@ test('publishes only linked static assets, including under a project subpath', (
         assert.doesNotMatch(trainer, /class="language-flag"/)
       }
       const coursePage = readFileSync(join(output, 'courses', id, 'index.html'), 'utf8')
+      assert.ok(coursePage.includes('data-course-progress="' + id + '"'))
+      assert.match(coursePage, /data-resume-course href="introductions\/">Start course/)
+      assert.match(coursePage, /src="[^"]+\/course-progress\.js"/)
+      assert.equal((coursePage.match(/data-course-lesson=/g) ?? []).length, lessons.length)
+      const introLesson = readFileSync(join(output, 'courses', id, 'introductions/index.html'), 'utf8')
+      assert.ok(introLesson.includes('data-lesson-check data-course="' + id + '" data-lesson="introductions"'))
       for (const [level] of levels) {
         const anchor = 'level-' + level.toLowerCase()
         assert.ok(coursePage.includes('href="#' + anchor + '"'))
@@ -53,9 +60,9 @@ test('publishes only linked static assets, including under a project subpath', (
       if (id === 'japanese' || id === 'korean') assert.match(trainer, /<summary>On-screen keyboard<\/summary>/)
     }
     assert.equal(files.filter(file => file.endsWith('.html')).length, routes.length + 1)
-    assert.equal(files.length, routes.length + 18 + new Set(courses.map(course => course.flag).filter(Boolean)).size)
+    assert.equal(files.length, routes.length + 21 + new Set(courses.map(course => course.flag).filter(Boolean)).size)
     for (const asset of ['icon.png', 'langcentral-logo.svg', 'github-mark.svg', 'github-mark-LICENSE.txt', 'dm-sans.woff2',
-      'dm-sans-OFL.txt', 'styles.css', 'trainer.js', 'verb-logic.js', 'lesson.js', 'verbs.js', 'globe.js', 'globe-motion.js', 'flags/LICENSE.txt']) {
+      'dm-sans-OFL.txt', 'styles.css', 'trainer.js', 'verb-logic.js', 'lesson.js', 'verbs.js', 'globe.js', 'globe-motion.js', 'progress-store.js', 'course-progress.js', 'progress-settings.js', 'flags/LICENSE.txt']) {
       assert.ok(existsSync(join(output, 'assets', asset)), asset)
     }
     for (const route of [...routes, 'invalid/deep']) {
@@ -88,6 +95,9 @@ test('publishes only linked static assets, including under a project subpath', (
     assert.match(home, /<button[^>]+data-globe-toggle/)
     assert.doesNotMatch(home, /Hover to move letters|Click or tap to scatter them/)
     assert.match(home, /<script type="module" src="assets\/globe\.js">/)
+    const privacy = readFileSync(join(output, 'privacy/index.html'), 'utf8')
+    assert.match(privacy, /Clear saved progress/)
+    assert.match(privacy, /src="[^"]+\/progress-settings\.js"/)
     const selfHost = readFileSync(join(output, 'self-host/index.html'), 'utf8')
     assert.ok(selfHost.includes('https://github.com/gabecodez/langcentral/archive/refs/heads/main.zip'))
     assert.ok(selfHost.includes('npm run build'))
@@ -233,4 +243,14 @@ test('the globe rotates, repels nearby glyphs, and recovers after a click', () =
   for (let i = 0; i < 260; i++) stepGlobe(globe, .016, null)
   assert.ok(globe.spin < .01)
   assert.ok(globe.points.every(glyph => Math.hypot(glyph.dx, glyph.dy) < .01))
+})
+
+test('course resumption follows the last opened lesson and finds unfinished work', () => {
+  const lessons = ['first', 'second', 'third', 'fourth']
+  assert.equal(resumeLesson(lessons, [], null), 'first')
+  assert.equal(resumeLesson(lessons, ['first'], 'third'), 'third')
+  assert.equal(resumeLesson(lessons, ['first', 'third'], 'third'), 'fourth')
+  assert.equal(resumeLesson(lessons, ['first', 'third', 'fourth'], 'fourth'), 'second')
+  assert.equal(resumeLesson(lessons, ['first'], 'removed-lesson'), 'second')
+  assert.equal(resumeLesson(lessons, lessons, 'third'), 'first')
 })

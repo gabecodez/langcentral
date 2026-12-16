@@ -179,6 +179,19 @@ export function groupLessons(course) {
   }))
 }
 
+export function privacyPage(description) {
+  return intro('Privacy', description) + `
+    <section class="page-section reading">
+      <h2>Progress on this browser</h2>
+      <p>A correct quick-check answer completes a lesson. LangCentral saves completed lessons, the last lesson opened in each course, and verb trainer totals and filters in this browser’s site data. Clearing that site data removes the saved progress.</p>
+      <div data-progress-settings hidden>
+        <button class="button secondary" type="button">Clear saved progress</button>
+        <p class="feedback" role="status"></p>
+      </div>
+    </section>
+    <p class="reading">The hosting provider may log requests for security and operations. External reference links are governed by their own sites.</p>`
+}
+
 export function selfHostPage() {
   return `<article class="reading self-host">
     ${intro('Self-host LangCentral', 'Run a copy on your computer or publish it with any static website host.')}
@@ -205,7 +218,8 @@ npm run preview</code></pre>
 
 function lessonList(course, unit, links) {
   return `<ol class="lesson-list" start="${unit.start}">${unit.lessons.map(lesson => `
-    <li><a class="text-link" href="${links.page(lessonPath(course, lesson))}">${e(lesson.title)}</a>
+    <li data-course-lesson="${e(lesson.id)}"><a class="text-link" href="${links.page(lessonPath(course, lesson))}">${e(lesson.title)}</a>
+      <span class="completed-lesson" data-lesson-state hidden>Completed</span>
       <p>${e(lesson.summary)}</p></li>`).join('')}</ol>`
 }
 
@@ -214,9 +228,16 @@ export function coursePage(course, links) {
   return `<header class="page-intro">
     <a class="back-link" href="${links.page('courses')}">← All courses</a>
     <h1 class="course-heading">${languageFlag(course, links)}<span>${e(course.name)}</span></h1>
-    <p class="page-detail">${course.lessons.length} lessons</p>
     <p class="lede">${e(course.summary)}</p>
-    <a class="text-link" href="${links.page(gamePath(course))}">Open the verb trainer ${arrow}</a>
+    <div class="course-progress" data-course-progress="${e(course.id)}">
+      <p class="page-detail" data-progress-count role="status">${course.lessons.length} lessons</p>
+      <progress value="0" max="${course.lessons.length}" aria-label="Lesson completion" hidden></progress>
+      <div class="actions">
+        <a class="button" data-resume-course href="${links.page(lessonPath(course, course.lessons[0]))}">Start course</a>
+        <a class="button secondary" href="${links.page(gamePath(course))}">Open the verb trainer</a>
+      </div>
+      <p class="page-detail" data-progress-unavailable role="status" hidden>This browser isn’t saving progress.</p>
+    </div>
   </header>
   <section class="page-section" aria-labelledby="learning-path">
     <h2 id="learning-path">Learning path</h2>
@@ -273,6 +294,7 @@ export function lessonPage(course, lesson, index, links) {
       <a class="back-link" href="${links.page(coursePath(course))}#level-${level.toLowerCase()}">← ${e(course.name)} course</a>
       <h1>${e(lesson.title)}</h1>
       <p class="page-detail">${e(level)} level, lesson ${index + 1} of ${course.lessons.length}</p>
+      <p class="completed-lesson" data-lesson-completed role="status" hidden>Lesson completed</p>
       <p class="lede">${e(lesson.summary)}</p>
     </header>
     ${lesson.sections.map(part => `<section class="explanation">
@@ -283,13 +305,14 @@ export function lessonPage(course, lesson, index, links) {
     ${lesson.practice ? `<section class="lesson-practice"><h2>Try it</h2><p>${e(lesson.practice)}</p></section>` : ''}
     <section class="exercise">
       <h2>Quick check</h2>
-      <form data-lesson-check data-answer="${check.answer}" hidden>
+      <form data-lesson-check data-course="${e(course.id)}" data-lesson="${e(lesson.id)}" data-answer="${check.answer}" hidden>
         <fieldset>
           <legend>${e(check.prompt)}</legend>
           ${check.choices.map((choice, i) => `<label class="choice"><input type="radio" name="answer" value="${i}" required> ${e(choice)}</label>`).join('')}
         </fieldset>
         <button class="button" type="submit">Check answer</button>
         <p class="feedback" data-result role="status"></p>
+        <p class="page-detail" data-progress-unavailable role="status" hidden>This browser isn’t saving progress.</p>
       </form>
       <noscript><p>${e(check.prompt)}</p></noscript>
       <details data-explanation>
@@ -370,7 +393,8 @@ export function trainerPage(course, { formLabels, verbs, language, characters, o
         <option value="">All forms</option>
         ${Object.entries(formLabels).map(([id, label], index) => `<option value="${e(id)}"${index === 0 ? ' selected' : ''} lang="${e(language)}">${e(label)}</option>`).join('')}
       </select>
-      <p data-score>0 correct out of 0 answered</p>
+      <p data-score role="status">0 correct out of 0 answered</p>
+      <p class="page-detail" data-progress-unavailable role="status" hidden>This browser isn’t saving progress.</p>
     </aside>
   </section>`
 }
