@@ -34,6 +34,10 @@ test('publishes only linked static assets, including under a project subpath', (
       const page = readFileSync(file, 'utf8')
       assert.ok(page.includes('<meta http-equiv="Content-Security-Policy"'))
       assert.equal((page.match(/<img[^>]+langcentral-logo\.svg/g) ?? []).length, 2)
+      const nav = page.match(/<nav class="site-nav"[^>]*>([\s\S]*?)<\/nav>/)?.[1]
+      assert.ok(nav, 'Missing main navigation: ' + file)
+      assert.equal((nav.match(/<svg[^>]+aria-hidden="true"[^>]*>/g) ?? []).length, 4)
+      assert.equal((nav.match(/<a\s/g) ?? []).length, 4)
       assert.doesNotMatch(page, /\son[a-z]+=|<script(?![^>]*\ssrc=)|googletagmanager|<\?php/i)
       for (const [, link] of page.matchAll(/(?:href|src)="([^"]+)"/g)) {
         if (link.startsWith('#') || link.startsWith('https://')) continue

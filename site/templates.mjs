@@ -10,6 +10,13 @@ const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '
 export const escape = value => String(value).replace(/[&<>"']/g, character => entities[character])
 const e = escape
 
+const navIcons = {
+  courses: '<path d="M12 7v14m0-14a7 7 0 0 0-7-4H3v15h2a7 7 0 0 1 7 3 7 7 0 0 1 7-3h2V3h-2a7 7 0 0 0-7 4Z"/>',
+  game: '<path d="M20 7h-9a4 4 0 0 0-4 4v1m10-8 3 3-3 3M4 17h9a4 4 0 0 0 4-4v-1M7 14l-3 3 3 3"/>',
+  blog: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8m-8 4h8m-8 4h5"/>',
+  github: '<path d="m8 6-6 6 6 6m8-12 6 6-6 6m-2-15-4 18"/>',
+}
+
 export function linksFrom(route) {
   const from = route || '.'
   return {
@@ -19,7 +26,16 @@ export function linksFrom(route) {
 }
 
 export function layout({ title, description, section, links, body, script }) {
-  const nav = (name, path, label) => `<a href="${links.page(path)}"${section === name ? ' aria-current="page"' : ''}>${label}</a>`
+  const nav = (name, url, label) => {
+    const classes = name === 'github' ? 'site-nav__link site-nav__link--source' : 'site-nav__link'
+    const current = section === name ? ' aria-current="location"' : ''
+    return `<a class="${classes}" href="${e(url)}"${current}>
+          <svg class="site-nav__icon" viewBox="0 0 24 24" width="18" height="18"
+            fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"
+            stroke-linejoin="round" aria-hidden="true" focusable="false">${navIcons[name]}</svg>
+          <span>${e(label)}</span>
+        </a>`
+  }
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -40,11 +56,11 @@ export function layout({ title, description, section, links, body, script }) {
         <a class="wordmark" href="${links.page('')}" aria-label="LangCentral home"><img src="${links.asset('langcentral-logo.svg')}" width="128" height="52" alt="LangCentral"></a>
         <span class="site-tagline">Your Language Learning Hub</span>
       </div>
-      <nav aria-label="Main navigation">
-        ${nav('courses', 'courses', 'Courses')}
-        ${nav('game', gamePath, 'Verb trainer')}
-        ${nav('blog', 'blog', 'Blog')}
-        <a href="${sourceUrl}">GitHub</a>
+      <nav class="site-nav" aria-label="Main navigation">
+        ${nav('courses', links.page('courses'), 'Courses')}
+        ${nav('game', links.page(gamePath), 'Verb trainer')}
+        ${nav('blog', links.page('blog'), 'Blog')}
+        ${nav('github', sourceUrl, 'GitHub')}
       </nav>
     </div>
   </header>
