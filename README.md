@@ -2,7 +2,7 @@
 
 [Study on LangCentral](https://gabecodez.github.io/langcentral/).
 
-LangCentral is a free, self-hostable language-learning site. It includes 178 lessons across German, French, Spanish, Italian, Brazilian Portuguese, Dutch, Polish, Swedish, Japanese, and Korean. Each course offers an A1–C2 learning path, bilingual examples or readings, and quick checks. The site also has ten study guides and [browser-based verb trainers](https://gabecodez.github.io/langcentral/practice/) for all ten languages.
+LangCentral is a free, self-hostable language-learning site. It includes 292 lessons across 24 courses, with regional varieties, Classical and Ecclesiastical Latin, and constructed languages. Each course offers an A1–C2 learning path, bilingual examples or readings, and quick checks. The site also has ten study guides and [browser-based verb trainers](https://gabecodez.github.io/langcentral/practice/) for every course.
 
 ## Run locally
 
@@ -41,4 +41,4 @@ The [original wordmark artwork](https://web.archive.org/web/20250124090039id_/ht
 
 ## Licenses
 
-The source code is available under the [MIT License](LICENSE). The original lessons, guides, and verb data are available under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), attributed to LangCentral contributors. DM Sans is distributed under the [SIL Open Font License](site/assets/dm-sans-OFL.txt), and the GitHub mark comes from [Primer Octicons](site/assets/github-mark-LICENSE.txt). Country flags come from [flag-icons v7.3.2](https://github.com/lipis/flag-icons/tree/v7.3.2) under its [MIT license](site/assets/flags/LICENSE.txt). Linked external references retain their own terms.
+The source code is available under the [MIT License](LICENSE). The original lessons, guides, and verb data are available under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), attributed to LangCentral contributors. DM Sans is distributed under the [SIL Open Font License](site/assets/dm-sans-OFL.txt), and the GitHub mark comes from [Primer Octicons](site/assets/github-mark-LICENSE.txt). Most country flags come from [flag-icons v7.3.2](https://github.com/lipis/flag-icons/tree/v7.3.2) under its [MIT license](site/assets/flags/LICENSE.txt). The [Bavarian flag artwork](https://commons.wikimedia.org/wiki/File:Flag_of_Bavaria_(lozengy).svg) by Jwnabd is available under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) and uses a simplified SVG header. The [Esperanto flag](https://commons.wikimedia.org/wiki/File:Flag_of_Esperanto.svg) is in the public domain. Linked external references retain their own terms.

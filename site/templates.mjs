@@ -81,6 +81,7 @@ export function layout({ title, description, section, links, body, script }) {
 
 const arrow = '<span aria-hidden="true">↗</span>'
 function languageFlag(course, links) {
+  if (!course.flag) return ''
   return `<img class="language-flag" src="${e(links.asset('flags/' + course.flag + '.svg'))}" width="24" height="18" alt="">`
 }
 
@@ -99,6 +100,29 @@ export function courseCards(courses, links, heading = 'h3') {
       </div>
       <a class="text-link" href="${links.page(coursePath(course))}">View ${e(course.name)} course ${arrow}</a>
     </article>`).join('')}</div>`
+}
+
+const courseGroups = [
+  ['germanic', 'Germanic languages', ['german', 'bavarian', 'swabian', 'swiss-german', 'dutch', 'swedish']],
+  ['romance', 'Romance languages and Latin', ['french', 'african-french', 'spanish', 'mexican-spanish',
+    'portuguese', 'european-portuguese', 'italian', 'latin']],
+  ['slavic', 'Slavic languages', ['polish', 'russian', 'ukrainian', 'czech']],
+  ['east-and-southeast-asia', 'East and Southeast Asia', ['japanese', 'korean', 'chinese', 'vietnamese']],
+  ['constructed', 'Constructed languages', ['esperanto', 'toki-pona']],
+]
+
+export function courseCatalogue(courses, links) {
+  const assigned = new Set(courseGroups.flatMap(([, , ids]) => ids))
+  const groups = courseGroups.map(([id, title, ids]) => [id, title, courses.filter(course => ids.includes(course.id))])
+  groups.push(['other', 'Other courses', courses.filter(course => !assigned.has(course.id))])
+  const populated = groups.filter(([, , list]) => list.length)
+  return `<nav class="level-links" aria-label="Course groups">
+    ${populated.map(([id, title]) => `<a href="#courses-${id}">${e(title)}</a>`).join('')}
+  </nav>
+  ${populated.map(([id, title, list]) => `<section class="page-section" id="courses-${id}">
+    <h2>${e(title)}</h2>
+    ${courseCards(list, links)}
+  </section>`).join('')}`
 }
 
 export function guideCards(guides, links, heading = 'h3') {
@@ -302,18 +326,18 @@ export function practicePage(courses, verbCourses, links) {
     '<div class="card-grid">' + courses.map(course => `
       <article class="course-card ${e(course.language)}">
         ${courseLabel(course, links)}
-        <div><h2>${e(course.name)}</h2><p>${verbCourses[course.id].verbs.length} verbs across ${Object.keys(verbCourses[course.id].formLabels).length} forms</p></div>
+        <div><h2>${e(course.name)}</h2><p>${verbCourses[course.id].verbs.length} verbs across ${Object.keys(verbCourses[course.id].formLabels).length} practice modes</p></div>
         <a class="text-link" href="${links.page(gamePath(course))}">Practice ${e(course.name)} verbs ${arrow}</a>
       </article>`).join('') + '</div>'
 }
 
-export function trainerPage(course, { formLabels, verbs, language, characters, onScreenKeyboard }, links) {
+export function trainerPage(course, { formLabels, verbs, language, characters, onScreenKeyboard, description }, links) {
   const keys = `<div class="characters" role="group" aria-label="Character keys">${characters.map(char =>
     `<button type="button" data-char="${e(char)}"${char === ' ' ? '' : ` lang="${e(language)}"`}>${char === ' ' ? 'Space' : e(char)}</button>`).join('')}</div>`
   return `<header class="page-intro">
     <a class="back-link" href="${links.page('practice')}">← All verb trainers</a>
     <h1 class="course-heading">${languageFlag(course, links)}<span>${e(course.name)} verb trainer</span></h1>
-    <p class="lede">Type the requested verb form. Include all parts of a compound form.</p>
+    <p class="lede">${e(description ?? 'Type the requested verb form. Include all parts of a compound form.')}</p>
     <a class="text-link" href="${links.page(coursePath(course))}">View the ${e(course.name)} course ${arrow}</a>
   </header>
   <noscript><p>Enable JavaScript to use the verb trainer.</p></noscript>
@@ -327,7 +351,7 @@ export function trainerPage(course, { formLabels, verbs, language, characters, o
         <summary>On-screen keyboard</summary>
         ${language === 'ja' ? '<p>Answers can use kana or the matching kanji spelling.</p>' : ''}
         ${keys}
-      </details>` : keys}
+      </details>` : characters.length ? keys : ''}
       <div class="actions">
         <button class="button" type="submit">Check answer</button>
         <button type="button" class="button secondary" data-next>Next question</button>

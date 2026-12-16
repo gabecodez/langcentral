@@ -5,7 +5,7 @@ import { courses } from '../content/courses.mjs'
 import { guides } from '../content/guides.mjs'
 import { verbCourses } from '../content/verb-courses.mjs'
 import {
-  courseCards, coursePage, coursePath, escape, gamePath, guideCards, guidePage, guidePath,
+  courseCatalogue, coursePage, coursePath, escape, gamePath, guideCards, guidePage, guidePath,
   homePage, intro, layout, lessonPage, lessonPath, linksFrom, practicePage, selfHostPage, trainerPage,
 } from './templates.mjs'
 
@@ -63,16 +63,18 @@ export function build({ output = dist, siteUrl = process.env.SITE_URL, redirectS
     links => homePage(courses, guides, links), undefined, 'globe.js')
   const coursesDescription = 'Explore ' + courses.length + ' language courses with a learning path from A1 to C2.'
   page('courses', 'Courses', coursesDescription,
-    links => intro('Courses', coursesDescription) + courseCards(courses, links, 'h2'), 'courses')
-  const practiceDescription = 'Practice conjugating common verbs in every LangCentral course language.'
+    links => intro('Courses', coursesDescription) + courseCatalogue(courses, links), 'courses')
+  const practiceDescription = 'Practice common verb forms and sentence patterns in every LangCentral course.'
   page('practice', 'Verb trainer', practiceDescription, links => practicePage(courses, verbCourses, links), 'game')
   const flags = new Set()
   for (const course of courses) {
-    if (!/^[a-z]{2}$/.test(course.flag ?? '')) throw new Error('Missing flag code for ' + course.id)
-    flags.add('flags/' + course.flag + '.svg')
+    if (course.flag) {
+      if (!/^[a-z]{2}(?:-[a-z0-9]+)?$/.test(course.flag)) throw new Error('Invalid flag code for ' + course.id)
+      flags.add('flags/' + course.flag + '.svg')
+    }
     const trainer = verbCourses[course.id]
     if (trainer?.language !== course.language) throw new Error('Missing verb trainer for ' + course.id)
-    page(gamePath(course), course.name + ' verb trainer', 'Practice conjugating common ' + course.name + ' verbs.',
+    page(gamePath(course), course.name + ' verb trainer', trainer.description ?? 'Practice common ' + course.name + ' verb forms.',
       links => trainerPage(course, trainer, links), 'game', 'trainer.js')
     page(coursePath(course), course.name, course.summary, links => coursePage(course, links), 'courses')
     for (const [index, lesson] of course.lessons.entries()) {

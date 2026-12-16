@@ -10,7 +10,7 @@ export function makeQuestions({ verbs, formLabels, subjectLabels }, { infinitive
 }
 
 function normalize(answer, language) {
-  return answer.normalize('NFC').trim().replace(/\s+/g, ' ').replace(/’/g, "'").toLocaleLowerCase(language)
+  return answer.normalize('NFC').trim().replace(/\s+/g, ' ').replace(/[’ʼ]/g, "'").toLocaleLowerCase(language)
 }
 
 export function isAnswer(input, expected, language = 'de') {

@@ -1,4 +1,5 @@
 import { verbs as germanVerbs } from './german-verbs.mjs'
+import { additionalVerbData } from './additional-verbs.mjs'
 
 function profile(language, pronouns, formLabels, characters, rows) {
   const subjectLabels = Object.fromEntries(pronouns.split('|').map((label, i) => [i + 1, label]))
@@ -50,11 +51,11 @@ function polishPast(stem, pluralStem = stem) {
   ].join('|')
 }
 
-function scriptProfile(language, formLabels, rows) {
+function scriptProfile(language, formLabels, rows, keyPattern = /[ \p{Script=Hiragana}\p{Script=Hangul}]/u) {
   // Derive keys from accepted readings and syllables so every answer is typeable.
   const symbols = rows.flatMap(([, ...forms]) => Array.from(forms.join('')))
   const collator = new Intl.Collator(language)
-  const keys = [...new Set(symbols.filter(symbol => /[ \p{Script=Hiragana}\p{Script=Hangul}]/u.test(symbol)))]
+  const keys = [...new Set(symbols.filter(symbol => keyPattern.test(symbol)))]
     .sort(collator.compare)
   return { ...profile(language, '', formLabels, keys, rows), onScreenKeyboard: true }
 }
@@ -62,6 +63,13 @@ function scriptProfile(language, formLabels, rows) {
 function kanaSuffix(stems, suffix) {
   return stems.split('/').map(stem => stem + suffix).join('/')
 }
+
+const additionalProfiles = Object.fromEntries(Object.entries(additionalVerbData).map(([id, entry]) => {
+  const { language, formLabels, characters, rows, description, script } = entry
+  const trainer = script ? scriptProfile(language, formLabels, rows, /[ \p{Letter}’]/u)
+    : profile(language, '', formLabels, characters, rows)
+  return [id, { ...trainer, description }]
+}))
 
 export const verbCourses = {
   german: {
@@ -214,4 +222,5 @@ export const verbCourses = {
     ['기다리다', '기다려요', '기다렸어요', '기다리지 않아요', '기다릴 거예요'],
     ['만나다', '만나요', '만났어요', '만나지 않아요', '만날 거예요'],
   ]),
+  ...additionalProfiles,
 }

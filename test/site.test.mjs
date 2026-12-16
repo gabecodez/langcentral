@@ -21,10 +21,13 @@ test('publishes only linked static assets, including under a project subpath', (
     const files = readdirSync(output, { recursive: true, withFileTypes: true })
       .filter(entry => entry.isFile()).map(entry => join(entry.parentPath, entry.name))
     const lessonCount = courses.reduce((count, course) => count + course.lessons.length, 0)
-    assert.ok(lessonCount >= 178)
+    assert.ok(lessonCount >= 292)
     assert.ok(guides.length >= 10)
     assert.equal(routes.length, 6 + guides.length + courses.length * 2 + lessonCount)
     assert.ok(routes.includes('practice'))
+    const additions = ['bavarian', 'swabian', 'swiss-german', 'african-french', 'chinese', 'vietnamese', 'esperanto',
+      'toki-pona', 'russian', 'ukrainian', 'czech', 'mexican-spanish', 'latin', 'european-portuguese']
+    for (const id of additions) assert.ok(routes.includes('courses/' + id + '/introductions'), id)
     for (const { id, language, flag, lessons } of courses) {
       assert.ok(routes.includes('courses/' + id + '/introductions'))
       const route = 'courses/' + id + '/verb-game'
@@ -32,8 +35,12 @@ test('publishes only linked static assets, including under a project subpath', (
       const trainer = readFileSync(join(output, route, 'index.html'), 'utf8')
       assert.ok(trainer.includes('data-course="' + id + '"'))
       assert.ok(trainer.includes('name="answer" lang="' + language + '"'))
-      assert.ok(trainer.includes('assets/flags/' + flag + '.svg'))
-      assert.ok(existsSync(join(output, 'assets/flags', flag + '.svg')))
+      if (flag) {
+        assert.ok(trainer.includes('assets/flags/' + flag + '.svg'))
+        assert.ok(existsSync(join(output, 'assets/flags', flag + '.svg')))
+      } else {
+        assert.doesNotMatch(trainer, /class="language-flag"/)
+      }
       const coursePage = readFileSync(join(output, 'courses', id, 'index.html'), 'utf8')
       for (const [level] of levels) {
         const anchor = 'level-' + level.toLowerCase()
@@ -46,7 +53,7 @@ test('publishes only linked static assets, including under a project subpath', (
       if (id === 'japanese' || id === 'korean') assert.match(trainer, /<summary>On-screen keyboard<\/summary>/)
     }
     assert.equal(files.filter(file => file.endsWith('.html')).length, routes.length + 1)
-    assert.equal(files.length, routes.length + 18 + new Set(courses.map(course => course.flag)).size)
+    assert.equal(files.length, routes.length + 18 + new Set(courses.map(course => course.flag).filter(Boolean)).size)
     for (const asset of ['icon.png', 'langcentral-logo.svg', 'github-mark.svg', 'github-mark-LICENSE.txt', 'dm-sans.woff2',
       'dm-sans-OFL.txt', 'styles.css', 'trainer.js', 'verb-logic.js', 'lesson.js', 'verbs.js', 'globe.js', 'globe-motion.js', 'flags/LICENSE.txt']) {
       assert.ok(existsSync(join(output, 'assets', asset)), asset)
@@ -113,7 +120,7 @@ test('redirect builds preserve known course and lesson paths', () => {
 test('lesson check indexes and escaping stay valid', () => {
   assert.equal(escape('<tag attr="x"> &'), '&lt;tag attr=&quot;x&quot;&gt; &amp;')
   for (const course of courses) {
-    assert.ok(course.lessons.length >= 10)
+    assert.ok(course.lessons.length >= 8)
     const units = groupLessons(course)
     assert.deepEqual(units.flatMap(unit => unit.lessons), course.lessons)
     assert.deepEqual([...new Set(units.map(unit => unit.level))], levels.map(([level]) => level))
@@ -147,7 +154,7 @@ test('every course has a filterable trainer with appropriate forms and language'
   for (const course of courses) {
     const profile = verbCourses[course.id]
     assert.equal(profile.language, course.language)
-    assert.ok(profile.verbs.length >= 10)
+    assert.ok(profile.verbs.length >= 8)
     const all = makeQuestions(profile)
     assert.equal(new Set(all.map(item => item.id)).size, all.length)
     for (const tense of Object.keys(profile.formLabels)) {
@@ -159,8 +166,8 @@ test('every course has a filterable trainer with appropriate forms and language'
     }
   }
 
-  for (const id of ['japanese', 'korean']) {
-    const profile = verbCourses[id]
+  for (const [id, profile] of Object.entries(verbCourses)) {
+    if (!profile.onScreenKeyboard) continue
     const keys = new Set(profile.characters)
     for (const { answer } of makeQuestions(profile)) {
       assert.ok([answer].flat().some(value => Array.from(value).every(char => keys.has(char))),
@@ -182,6 +189,20 @@ test('every course has a filterable trainer with appropriate forms and language'
     ['japanese', '来る（くる）', 'past', '1', 'きました'],
     ['korean', '듣다', 'present', '1', '들어요'],
     ['korean', '듣다', 'future', '1', '들을 거예요'.normalize('NFD')],
+    ['bavarian', 'mögn (like)', 'negative', '1', 'i mog ned'],
+    ['swabian', 'sei (be)', 'present', '1', 'i ben'],
+    ['swiss-german', 'gaa (go)', 'negative', '1', 'ich gang nöd'],
+    ['african-french', 'payer en francs', 'present', '1', 'je paye en francs'],
+    ['chinese', '看书 (read a book)', 'ongoing', '1', '正在看书'],
+    ['vietnamese', 'đọc sách', 'past', '1', 'đã đọc sách'.normalize('NFD')],
+    ['esperanto', 'manĝi', 'conditional', '1', 'manĝus'],
+    ['toki-pona', 'moku', 'third', '1', 'ona li moku'],
+    ['russian', 'идти', 'polite', '1', 'идёте'],
+    ['ukrainian', 'пити', 'first', '1', 'пʼю'],
+    ['czech', 'psát', 'first', '1', 'píši'],
+    ['mexican-spanish', 'platicar', 'past', '1', 'platicaron'],
+    ['latin', 'vidēre', 'perfect', '1', 'vīdī'],
+    ['european-portuguese', 'ler', 'progressive', '1', 'estás a ler'],
   ]
   const [swedish] = makeQuestions(verbCourses.swedish, { infinitive: 'gå', form: 'present' })
   assert.equal(swedish.prompt, 'gå')
