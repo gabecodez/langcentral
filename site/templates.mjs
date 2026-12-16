@@ -1,4 +1,5 @@
 import { posix } from 'node:path'
+import { cefrReference, levels } from '../content/courses/levels.mjs'
 
 export const coursePath = course => 'courses/' + course.id
 export const lessonPath = (course, lesson) => coursePath(course) + '/' + lesson.id
@@ -93,7 +94,7 @@ export function courseCards(courses, links, heading = 'h3') {
       ${courseLabel(course, links)}
       <div>
         <${heading}>${e(course.name)}</${heading}>
-        <p class="page-detail">${course.lessons.length} beginner lessons</p>
+        <p class="page-detail">${course.lessons.length} lessons</p>
         <p>${e(course.summary)}</p>
       </div>
       <a class="text-link" href="${links.page(coursePath(course))}">View ${e(course.name)} course ${arrow}</a>
@@ -113,7 +114,7 @@ export function homePage(courses, guides, links) {
   return `<section class="hero">
     <div>
       <h1>Learn how languages work.</h1>
-      <p class="lede">Build a foundation in eight languages with short lessons, everyday examples, and verb practice.</p>
+      <p class="lede">Study ${courses.length} languages with A1–C2 learning paths, bilingual examples, and verb practice.</p>
       <div class="actions">
         <a class="button" href="${links.page('courses')}">Explore courses</a>
         <a class="button secondary" href="${links.page('practice')}">Practice verbs</a>
@@ -149,8 +150,8 @@ export function groupLessons(course) {
   if (starts[0] !== 0 || starts.some((start, i) => i > 0 && start <= starts[i - 1])) {
     throw new Error('Course units must start at existing lessons in order: ' + course.id)
   }
-  return course.units.map(([title], i) => ({
-    title, start: starts[i] + 1, lessons: course.lessons.slice(starts[i], starts[i + 1]),
+  return course.units.map(([title, , level = 'A1'], i) => ({
+    title, level, start: starts[i] + 1, lessons: course.lessons.slice(starts[i], starts[i + 1]),
   }))
 }
 
@@ -178,23 +179,39 @@ npm run preview</code></pre>
   </article>`
 }
 
+function lessonList(course, unit, links) {
+  return `<ol class="lesson-list" start="${unit.start}">${unit.lessons.map(lesson => `
+    <li><a class="text-link" href="${links.page(lessonPath(course, lesson))}">${e(lesson.title)}</a>
+      <p>${e(lesson.summary)}</p></li>`).join('')}</ol>`
+}
+
 export function coursePage(course, links) {
   const units = groupLessons(course)
   return `<header class="page-intro">
     <a class="back-link" href="${links.page('courses')}">← All courses</a>
     <h1 class="course-heading">${languageFlag(course, links)}<span>${e(course.name)}</span></h1>
-    <p class="page-detail">${course.lessons.length} beginner lessons</p>
+    <p class="page-detail">${course.lessons.length} lessons</p>
     <p class="lede">${e(course.summary)}</p>
     <a class="text-link" href="${links.page(gamePath(course))}">Open the verb trainer ${arrow}</a>
   </header>
-  <section class="page-section">
-    <h2>Lessons</h2>
-    ${units.map(unit => `<section class="course-unit">
-      <h3>${e(unit.title)}</h3>
-      <ol class="lesson-list" start="${unit.start}">${unit.lessons.map(lesson => `
-        <li><div><h4><a href="${links.page(lessonPath(course, lesson))}">${e(lesson.title)}</a></h4>
-        <p>${e(lesson.summary)}</p></div></li>`).join('')}</ol>
-    </section>`).join('')}
+  <section class="page-section" aria-labelledby="learning-path">
+    <h2 id="learning-path">Learning path</h2>
+    <nav class="level-links" aria-label="Course levels">
+      ${levels.map(([code, label]) => `<a href="#level-${code.toLowerCase()}"><strong>${e(code)}</strong> ${e(label)}</a>`).join('')}
+    </nav>
+    ${levels.map(([code, label, description]) => {
+      const stage = units.filter(unit => unit.level === code)
+      return `<section class="course-level" id="level-${code.toLowerCase()}">
+        <h3>${e(code)} ${e(label)}</h3>
+        <p>${e(description)}</p>
+        ${stage.length === 1 ? lessonList(course, stage[0], links) : stage.map(unit => `
+          <section class="course-unit">
+            <h4>${e(unit.title)}</h4>
+            ${lessonList(course, unit, links)}
+          </section>`).join('')}
+      </section>`
+    }).join('')}
+    <p class="page-detail">See the <a href="${cefrReference}">Council of Europe CEFR scale</a> for the broader skills associated with each level.</p>
   </section>
   <section class="page-section references">
     <h2>Further reading</h2>
@@ -202,23 +219,42 @@ export function coursePage(course, links) {
   </section>`
 }
 
+function lessonExamples(part, language) {
+  if (part.passage) {
+    return part.examples.map(([passage, meaning, reading]) => `
+      <div class="lesson-passage">
+        <p lang="${e(language)}">${e(passage)}</p>
+        <details>
+          <summary>Show ${reading ? 'reading and translation' : 'translation'}</summary>
+          ${reading ? `<p lang="${e(language)}">${e(reading)}</p>` : ''}
+          <p>${e(meaning)}</p>
+        </details>
+      </div>`).join('')
+  }
+  if (!part.examples.length) return ''
+  return `<dl class="examples">${part.examples.map(([phrase, meaning, reading]) => `<div>
+    <dt lang="${e(language)}">${e(phrase)}</dt>
+    ${reading ? `<dd class="example-reading" lang="${e(language)}">${e(reading)}</dd>` : ''}
+    <dd>${e(meaning)}</dd>
+  </div>`).join('')}</dl>`
+}
+
 export function lessonPage(course, lesson, index, links) {
   const previous = course.lessons[index - 1]
   const next = course.lessons[index + 1]
   const check = lesson.check
+  const { level } = groupLessons(course).findLast(unit => unit.start <= index + 1)
   return `<article class="reading">
     <header class="page-intro">
-      <a class="back-link" href="${links.page(coursePath(course))}">← ${e(course.name)} course</a>
+      <a class="back-link" href="${links.page(coursePath(course))}#level-${level.toLowerCase()}">← ${e(course.name)} course</a>
       <h1>${e(lesson.title)}</h1>
-      <p class="page-detail">Lesson ${index + 1} of ${course.lessons.length}</p>
+      <p class="page-detail">${e(level)} level, lesson ${index + 1} of ${course.lessons.length}</p>
       <p class="lede">${e(lesson.summary)}</p>
     </header>
     ${lesson.sections.map(part => `<section class="explanation">
       <h2>${e(part.title)}</h2>
-      <p>${e(part.text)}</p>
-      <dl class="examples">${part.examples.map(([phrase, meaning]) => `<div>
-        <dt lang="${course.language}">${e(phrase)}</dt><dd>${e(meaning)}</dd>
-      </div>`).join('')}</dl>
+      ${part.text ? `<p>${e(part.text)}</p>` : ''}
+      ${lessonExamples(part, course.language)}
     </section>`).join('')}
     ${lesson.practice ? `<section class="lesson-practice"><h2>Try it</h2><p>${e(lesson.practice)}</p></section>` : ''}
     <section class="exercise">
@@ -271,7 +307,9 @@ export function practicePage(courses, verbCourses, links) {
       </article>`).join('') + '</div>'
 }
 
-export function trainerPage(course, { formLabels, verbs, language, characters }, links) {
+export function trainerPage(course, { formLabels, verbs, language, characters, onScreenKeyboard }, links) {
+  const keys = `<div class="characters" role="group" aria-label="Character keys">${characters.map(char =>
+    `<button type="button" data-char="${e(char)}"${char === ' ' ? '' : ` lang="${e(language)}"`}>${char === ' ' ? 'Space' : e(char)}</button>`).join('')}</div>`
   return `<header class="page-intro">
     <a class="back-link" href="${links.page('practice')}">← All verb trainers</a>
     <h1 class="course-heading">${languageFlag(course, links)}<span>${e(course.name)} verb trainer</span></h1>
@@ -285,9 +323,11 @@ export function trainerPage(course, { formLabels, verbs, language, characters },
       <h2><label for="verb-answer" lang="${e(language)}" data-prompt>Verb prompt</label></h2>
       <p class="visually-hidden" role="status" data-announcement></p>
       <input id="verb-answer" class="answer" name="answer" lang="${e(language)}" required autocomplete="off" spellcheck="false" placeholder="Type the verb form">
-      <div class="characters" aria-label="Special characters">
-        ${characters.map(char => `<button type="button" data-char="${char}" lang="${e(language)}">${char}</button>`).join('')}
-      </div>
+      ${onScreenKeyboard ? `<details class="script-keyboard">
+        <summary>On-screen keyboard</summary>
+        ${language === 'ja' ? '<p>Answers can use kana or the matching kanji spelling.</p>' : ''}
+        ${keys}
+      </details>` : keys}
       <div class="actions">
         <button class="button" type="submit">Check answer</button>
         <button type="button" class="button secondary" data-next>Next question</button>

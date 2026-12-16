@@ -50,6 +50,19 @@ function polishPast(stem, pluralStem = stem) {
   ].join('|')
 }
 
+function scriptProfile(language, formLabels, rows) {
+  // Derive keys from accepted readings and syllables so every answer is typeable.
+  const symbols = rows.flatMap(([, ...forms]) => Array.from(forms.join('')))
+  const collator = new Intl.Collator(language)
+  const keys = [...new Set(symbols.filter(symbol => /[ \p{Script=Hiragana}\p{Script=Hangul}]/u.test(symbol)))]
+    .sort(collator.compare)
+  return { ...profile(language, '', formLabels, keys, rows), onScreenKeyboard: true }
+}
+
+function kanaSuffix(stems, suffix) {
+  return stems.split('/').map(stem => stem + suffix).join('/')
+}
+
 export const verbCourses = {
   german: {
     language: 'de',
@@ -167,4 +180,38 @@ export const verbCourses = {
     ['jobba', 'jobbar', 'jobbade', 'jobbat'],
     ['äta', 'äter', 'åt', 'ätit'],
   ].map(([verb, present, past, supine]) => [verb, present, past, 'har ' + supine])),
+  japanese: scriptProfile('ja', {
+    present: 'ます (polite nonpast)', negative: 'ません (polite negative)',
+    past: 'ました (polite past)', te: 'て形 (te-form)',
+  }, [
+    ['書く（かく）', '書き/かき', '書いて/かいて'],
+    ['読む（よむ）', '読み/よみ', '読んで/よんで'],
+    ['食べる（たべる）', '食べ/たべ', '食べて/たべて'],
+    ['飲む（のむ）', '飲み/のみ', '飲んで/のんで'],
+    ['行く（いく）', '行き/いき', '行って/いって'],
+    ['来る（くる）', '来/き', '来て/きて'],
+    ['見る（みる）', '見/み', '見て/みて'],
+    ['聞く（きく）', '聞き/きき', '聞いて/きいて'],
+    ['買う（かう）', '買い/かい', '買って/かって'],
+    ['話す（はなす）', '話し/はなし', '話して/はなして'],
+    ['帰る（かえる）', '帰り/かえり', '帰って/かえって'],
+    ['する', 'し', 'して'],
+  ].map(([verb, stems, te]) => [verb, kanaSuffix(stems, 'ます'), kanaSuffix(stems, 'ません'), kanaSuffix(stems, 'ました'), te])),
+  korean: scriptProfile('ko', {
+    present: '현재 (polite present)', past: '과거 (polite past)',
+    negative: '부정 (long negative)', future: '미래 (future plan)',
+  }, [
+    ['가다', '가요', '갔어요', '가지 않아요', '갈 거예요'],
+    ['오다', '와요', '왔어요', '오지 않아요', '올 거예요'],
+    ['먹다', '먹어요', '먹었어요', '먹지 않아요', '먹을 거예요'],
+    ['마시다', '마셔요', '마셨어요', '마시지 않아요', '마실 거예요'],
+    ['보다', '봐요/보아요', '봤어요/보았어요', '보지 않아요', '볼 거예요'],
+    ['읽다', '읽어요', '읽었어요', '읽지 않아요', '읽을 거예요'],
+    ['쓰다', '써요', '썼어요', '쓰지 않아요', '쓸 거예요'],
+    ['듣다', '들어요', '들었어요', '듣지 않아요', '들을 거예요'],
+    ['하다', '해요', '했어요', '하지 않아요', '할 거예요'],
+    ['사다', '사요', '샀어요', '사지 않아요', '살 거예요'],
+    ['기다리다', '기다려요', '기다렸어요', '기다리지 않아요', '기다릴 거예요'],
+    ['만나다', '만나요', '만났어요', '만나지 않아요', '만날 거예요'],
+  ]),
 }

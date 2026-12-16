@@ -7,6 +7,12 @@ import { portuguese } from './courses/portuguese.mjs'
 import { dutch } from './courses/dutch.mjs'
 import { polish } from './courses/polish.mjs'
 import { swedish } from './courses/swedish.mjs'
+import { japanese } from './courses/japanese.mjs'
+import { korean } from './courses/korean.mjs'
+import { addStudyPath } from './courses/levels.mjs'
+import { germanPath, frenchPath, spanishPath, italianPath } from './courses/path-german-romance.mjs'
+import { portuguesePath, dutchPath, polishPath, swedishPath } from './courses/path-other-european.mjs'
+import { japanesePath, koreanPath } from './courses/path-east-asian.mjs'
 import { germanNext, frenchNext, spanishNext, italianNext } from './courses/next-lessons.mjs'
 
 const foundations = [
@@ -163,6 +169,12 @@ const foundations = [
 
 const [german, french] = foundations
 
+const studyPaths = {
+  german: germanPath, french: frenchPath, spanish: spanishPath, italian: italianPath,
+  portuguese: portuguesePath, dutch: dutchPath, polish: polishPath, swedish: swedishPath,
+  japanese: japanesePath, korean: koreanPath,
+}
+
 export const courses = [
   { ...german, lessons: [...german.lessons, ...germanLessons, ...germanNext], units: [
     ['Introductions and sentence basics', 'introductions'],
@@ -184,4 +196,6 @@ export const courses = [
   dutch,
   polish,
   swedish,
-]
+  japanese,
+  korean,
+].map(course => addStudyPath(course, studyPaths[course.id]))

@@ -59,9 +59,9 @@ export function build({ output = dist, siteUrl = process.env.SITE_URL, redirectS
       : layout({ title, description, body: body(links), section, links, script }))
   }
 
-  page('', 'Learn how languages work', 'Free beginner courses, verb practice, and study guides for eight languages.',
+  page('', 'Learn how languages work', 'Free A1–C2 language courses, verb practice, and study guides.',
     links => homePage(courses, guides, links), undefined, 'globe.js')
-  const coursesDescription = 'Explore ' + courses.length + ' beginner courses with short lessons and quick checks.'
+  const coursesDescription = 'Explore ' + courses.length + ' language courses with a learning path from A1 to C2.'
   page('courses', 'Courses', coursesDescription,
     links => intro('Courses', coursesDescription) + courseCards(courses, links, 'h2'), 'courses')
   const practiceDescription = 'Practice conjugating common verbs in every LangCentral course language.'

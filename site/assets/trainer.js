@@ -58,7 +58,7 @@ for (const button of form.querySelectorAll('[data-char]')) {
   button.addEventListener('click', () => {
     if (input.disabled) return
     input.setRangeText(button.dataset.char, input.selectionStart, input.selectionEnd, 'end')
-    input.focus()
+    if (!config.onScreenKeyboard) input.focus()
   })
 }
 

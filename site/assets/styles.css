@@ -111,9 +111,13 @@ button:disabled { opacity: .6; cursor: default; }
 .back-link { display: inline-block; margin-bottom: 1.05rem; }
 .lesson-list { padding-inline-start: 2.4rem; margin: 0; max-width: 50rem; }
 .lesson-list li { padding: .8rem .65rem .65rem; border-bottom: 1px solid var(--rule); }
-.course-unit { margin-block: 1.5rem 2.3rem; }
-.course-unit h3 { color: var(--brand-blue); }
-.lesson-list h4 { margin: 0 0 .3rem; font-size: 1.04rem; }
+.level-links { display: flex; flex-wrap: wrap; gap: .55rem; margin-block: 1rem 1.65rem; }
+.level-links a { padding: .42rem .63rem; border: 1px solid var(--rule); border-radius: .35rem; background: var(--white); text-decoration: none; }
+.level-links a:hover, .level-links a:focus-visible { background: var(--lavender); }
+.course-level { max-width: 50rem; margin-block: 1.65rem; padding-block-start: 1.3rem; border-top: 1px solid var(--rule); }
+.course-level h3 { color: var(--brand-blue); }
+.course-unit { margin-block: 1.15rem 1.6rem; }
+.course-unit h4 { margin-block: 0 .45rem; color: var(--ink); font-size: 1.02rem; }
 .lesson-practice { margin: 1.75rem 0; padding-inline-start: 1rem; border-inline-start: 3px solid var(--brand-lavender); }
 .lesson-practice h2 { font-size: 1.45rem; }
 .lesson-list p { color: var(--muted); }
@@ -124,6 +128,11 @@ button:disabled { opacity: .6; cursor: default; }
 .examples div + div { border-top: 1px solid var(--rule); }
 .examples dt { color: var(--brand-blue); font-weight: 700; }
 .examples dd { margin: 0; color: var(--muted); }
+.example-reading { font-size: .91rem; }
+.lesson-passage { margin-block: .9rem; padding: 1rem 1.1rem; background: var(--white); border: 1px solid var(--rule); border-radius: .5rem; }
+.lesson-passage > p { margin-top: 0; }
+.lesson-passage summary { color: var(--brand-blue); cursor: pointer; font-weight: 650; }
+.lesson-passage details p:last-child { margin-bottom: 0; }
 .exercise { padding: clamp(1rem, 3vw, 1.65rem); background: var(--lavender); border: 1px solid var(--lavender-rule); border-radius: .55rem; }
 .exercise fieldset { border: 0; padding: 0; margin: 0; }
 .exercise legend { font-weight: 700; margin-bottom: .55rem; }
@@ -142,6 +151,7 @@ button:disabled { opacity: .6; cursor: default; }
 .trainer-settings h2 { font-size: 1.5rem; }
 .trainer-settings label { font-weight: 650; }
 .trainer-settings select, .answer { border: 1px solid #878fac; background: var(--white); color: var(--ink); border-radius: .3rem; padding: .5rem .65rem; width: 100%; }
+.script-keyboard { margin-top: .7rem; }
 .characters { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .65rem; }
 .characters button { min-width: 2.6rem; min-height: 2.6rem; border: 1px solid #878fac; border-radius: .3rem; background: var(--white); color: var(--ink); }
 .trainer-settings p { margin-top: .7rem; }
