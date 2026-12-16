@@ -37,4 +37,4 @@ The [original wordmark artwork](https://web.archive.org/web/20250124090039id_/ht
 
 ## Licenses
 
-The source code is available under the [MIT License](LICENSE). The original lessons, guides, and verb data are available under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), attributed to LangCentral contributors. Linked external references retain their own terms.
+The source code is available under the [MIT License](LICENSE). The original lessons, guides, and verb data are available under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), attributed to LangCentral contributors. DM Sans is distributed under the [SIL Open Font License](site/assets/dm-sans-OFL.txt), and the GitHub mark comes from [Primer Octicons](site/assets/github-mark-LICENSE.txt). Linked external references retain their own terms.

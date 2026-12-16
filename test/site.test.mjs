@@ -24,8 +24,9 @@ test('publishes only linked static assets, including under a project subpath', (
       assert.ok(routes.includes('courses/' + id + '/introductions'))
     }
     assert.equal(files.filter(file => file.endsWith('.html')).length, routes.length + 1)
-    assert.equal(files.length, routes.length + 11)
-    for (const asset of ['icon.png', 'langcentral-logo.svg', 'styles.css', 'trainer.js', 'verb-logic.js', 'lesson.js', 'verbs.js']) {
+    assert.equal(files.length, routes.length + 15)
+    for (const asset of ['icon.png', 'langcentral-logo.svg', 'github-mark.svg', 'github-mark-LICENSE.txt', 'dm-sans.woff2',
+      'dm-sans-OFL.txt', 'styles.css', 'trainer.js', 'verb-logic.js', 'lesson.js', 'verbs.js']) {
       assert.ok(existsSync(join(output, 'assets', asset)), asset)
     }
     for (const route of [...routes, 'invalid/deep']) {
@@ -36,7 +37,8 @@ test('publishes only linked static assets, including under a project subpath', (
       assert.equal((page.match(/<img[^>]+langcentral-logo\.svg/g) ?? []).length, 2)
       const nav = page.match(/<nav class="site-nav"[^>]*>([\s\S]*?)<\/nav>/)?.[1]
       assert.ok(nav, 'Missing main navigation: ' + file)
-      assert.equal((nav.match(/<svg[^>]+aria-hidden="true"[^>]*>/g) ?? []).length, 4)
+      assert.equal((nav.match(/<svg[^>]+aria-hidden="true"[^>]*>/g) ?? []).length, 3)
+      assert.match(nav, /<img[^>]+github-mark\.svg[^>]+alt=""[^>]+aria-hidden="true"/)
       assert.equal((nav.match(/<a\s/g) ?? []).length, 4)
       assert.doesNotMatch(page, /\son[a-z]+=|<script(?![^>]*\ssrc=)|googletagmanager|<\?php/i)
       for (const [, link] of page.matchAll(/(?:href|src)="([^"]+)"/g)) {

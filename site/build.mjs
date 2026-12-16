@@ -100,7 +100,8 @@ export function build({ output = dist, siteUrl = process.env.SITE_URL, redirectS
   write('404.html', layout({ title, description, links: errorLinks, body: intro(title, description) +
     '<a class="button" href="' + errorLinks.page('courses') + '">Browse courses</a>' }))
 
-  for (const asset of ['icon.png', 'langcentral-logo.svg', 'styles.css', 'lesson.js', 'trainer.js', 'verb-logic.js']) {
+  for (const asset of ['icon.png', 'langcentral-logo.svg', 'github-mark.svg', 'github-mark-LICENSE.txt', 'dm-sans.woff2',
+    'dm-sans-OFL.txt', 'styles.css', 'lesson.js', 'trainer.js', 'verb-logic.js']) {
     const target = join(output, 'assets', asset)
     mkdirSync(dirname(target), { recursive: true })
     copyFileSync(new URL('./assets/' + asset, import.meta.url), target)
