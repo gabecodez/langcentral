@@ -6,6 +6,10 @@ const corpus = ['Tekstaro de Esperanto corpus', 'https://tekstaro.com/']
 
 export const esperantoDepth = {
   A1: [
+    a('build-tools-and-places', 'Build names for tools and places', 'Notice the difference between -il- and -ej-.',
+      'With an appropriate root, -il- names a tool for an action and -ej- names a place associated with it. The final -o produces a noun.',
+      [['tranĉilo', 'a knife or cutting tool'], ['kuirejo', 'a kitchen'], ['lernejo', 'a school'], ['ludilo', 'a toy']],
+      ['Which word names a place for learning?', ['ludilo', 'lernejo', 'tranĉilo'], 1, 'Lern-ej-o combines learning with the place suffix.'], 'Choose two familiar actions and invent a tool name or place name for each. Explain your choices.', [grammar]),
     a('accented-letters-and-stress', 'Read Esperanto’s accented letters', 'Connect accented letters to sounds and find the stressed syllable.',
       'Esperanto normally stresses the next-to-last syllable. Ĉ sounds like ch in “chair,” ŝ like sh in “ship,” and ĝ like the j in “jam.” In aŭ, ŭ is a glide and the two letters belong to one syllable.',
       [['ĉevalo', 'horse, stressed on va'], ['ŝlosilo', 'key, stressed on si'], ['morgaŭ', 'tomorrow, stressed on mor'], ['aŭdi', 'to hear, stressed on aŭ']],
@@ -35,6 +39,10 @@ export const esperantoDepth = {
       'Write one request using bonvolu plus an infinitive, and one direct instruction with -u. Compare fermu and malfermu in the verb trainer.', [verbs]),
   ],
   B1: [
+    r('compare-quantities-with-kiom', 'Ask and compare quantities', 'Compare kiom and tiom without losing the noun they measure.',
+      [['Kiom da libroj ni kunportu? Ni havas du skatolojn, sed tiom da libroj ne necesas. Kunportu nur la librojn, kiujn la lernantoj elektis.', 'How many books should we bring? We have two boxes, but that many books are unnecessary. Bring only the books the learners chose.']],
+      'Kiom da asks for a quantity, and tiom da refers to an amount already understood. Nur limits which books the speaker wants.',
+      ['Which books should be brought?', ['The ones chosen by the learners', 'Anything that fills both boxes', 'Only handwritten ones'], 0, 'The last sentence identifies the chosen books.'], 'Ask how many chairs to bring, then give a precise count and a condition.', [grammar]),
     r('show-cause-with-ig', 'Show who caused a change', 'Use -ig and -iĝ to distinguish causing a change from undergoing it.',
       [['Mi varmigis la supon, ĉar ĝi estis malvarma. Dum mi metis la telerojn sur la tablon, la ĉambro ankaŭ varmiĝis.', 'I heated the soup because it was cold. While I set the plates on the table, the room also warmed up.']],
       'Varmigis assigns the speaker the role of cause and names the soup as the object. Varmiĝis describes the room becoming warmer. The second clause can stand without specifying who caused the change.',
@@ -66,6 +74,11 @@ export const esperantoDepth = {
       'Report a promise originally made last week. Preserve its future form and replace any pronouns and calendar expressions that would otherwise be ambiguous.', [verbs, corpus]),
   ],
   C2: [
+    r('edit-a-notice-for-precise-scope', 'Edit a notice for precise scope', 'Clarify which conditions apply to whom in a public notice.',
+      [['Nur la vizitantoj kun antaŭa rezervo rajtas eniri la salonon antaŭ la deka. Post la deka, ankaŭ vizitantoj sen rezervo rajtas eniri, se restas liberaj lokoj.', 'Only visitors with an advance reservation may enter the room before ten. After ten, visitors without a reservation may also enter if places remain.'],
+       ['En la pli mallonga versio iu skribis, ke ĉiuj povas eniri post la deka. La teamo petis aldoni la kondiĉon pri liberaj lokoj, ĉar sen ĝi la mesaĝo promesas tro multe.', 'In the shorter version someone wrote that everyone can enter after ten. The team asked for the condition about free places to be added, because without it the message promises too much.']],
+      'Nur sets the scope before ten. Ankaŭ expands eligibility after ten, and se retains the capacity condition. Preserve both rules when shortening.',
+      ['Which fact must the short notice keep?', ['After ten, unreserved visitors may enter if places remain.', 'All visitors may always enter.', 'All reservations expire before ten.'], 0, 'The condition applies to the added group.'], 'Write a one-line sign and a slightly longer explanation. Check that both preserve the time and capacity rules.', [corpus]),
     r('mediate-a-volitive-and-a-proposal', 'Preserve the distinction between a request and a proposal', 'Turn two committee statements into a precise note without changing their force.',
       [['La komitato petas, ke oni sendu komentojn ĝis vendredo. Ĝi ankaŭ proponas, ke mallongaj komentoj estu bonvenaj en la sama formularo kiel pli longaj tekstoj.', 'The committee asks people to send comments by Friday. It also proposes that short comments be welcome in the same form as longer submissions.'], ['La redaktantoj diras, ke ili povus akcepti komentojn per retpoŝto, se la formularo malsukcesus. Ili ankoraŭ ne aprobis duan kanalon por ordinaraj okazoj.', 'The editors say they could accept emailed comments if the form were to fail. They have not yet approved a second channel for ordinary cases.']],
       'Sendu presents a request. Estu expresses a proposed policy, while povus and malsukcesus keep email conditional. Distinguish the approved submission deadline from proposals about where comments can be received.',

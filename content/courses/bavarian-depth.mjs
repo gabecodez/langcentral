@@ -6,6 +6,10 @@ const verbs = ['Lern Boarisch verb forms and participles', 'https://blogs.urz.un
 
 export const bavarianDepth = {
   A1: [
+    a('ask-for-a-small-amount', 'Ask for a small amount', 'Order something with a quantity and a polite form.',
+      'A bissl means “a little.” A Glasl is a small glass or a glassful in this exchange. A model spelling can vary by speaker and locality.',
+      [['I hätt gern a Glasl Wassa.', 'I’d like a glass of water.'], ['Mechst a bissl Brot?', 'Would you like a little bread?'], ['Na, dankschee.', 'No, thank you.']],
+      ['Which phrase asks for water?', ['a Glasl Wassa', 'a bissl Brot', 'Na, dankschee.'], 0, 'Wassa is the word for water.'], 'Make an offer and give both a polite acceptance and a refusal.', [audio]),
     a('home-and-direction', 'Say where you are and where you are going', 'Hear the difference between hoam and dahoam.',
       'In this Central Bavarian model, hoam expresses movement home, and dahoam means at home. Wording and vowel length vary by speaker. Compare the vowel written oa in hoam and the one written ua in guad.',
       [['I geh hoam.', 'I’m going home.'], ['I bin dahoam.', 'I’m at home.'], ['Des is guad.', 'That’s good.']],
@@ -35,6 +39,10 @@ export const bavarianDepth = {
       'Write a quick reply with i ko, a reason, and a different time or day.', [verbs]),
   ],
   B1: [
+    r('retell-how-a-thing-was-found', 'Retell how something was found', 'Use a sequence and a reason to recount an everyday event.',
+      [['Zerst hamma dahoam gsuacht. Dann is da Nachbar kemma und hod uns gsagt, dass da Schlüssel no in da Tür steckt.', 'First we looked at home. Then the neighbor came and told us the key was still in the door.']],
+      'Zerst and dann give the sequence. No adds the fact that the key was still there. Identify who did each action.',
+      ['Where did the neighbor say the key was?', ['Still in the door', 'In the street', 'At the market'], 0, 'In da Tür gives the location.'], 'Retell the story with a different object and one earlier clue.', [verbs]),
     r('tell-a-story-in-the-perfect', 'Retell the trip with bin and hab', 'Group completed events by their perfect auxiliary.',
       [['Gestern bin i in d’Stadt gfahrn. Dort hab i a Gschenk kauft und meiner Schwester gschriebn. Am Abend bin i wieder hoam kemma.', 'Yesterday I went into town. There I bought a present and wrote to my sister. In the evening I came back home.']],
       'The movement events use bin with gfahrn and kemma. The two activities in town use hab. Say each auxiliary and participle together when rehearsing the story.',
@@ -66,6 +74,11 @@ export const bavarianDepth = {
       'Read the reply gently as a tip, then firmly as an important warning. Write two English paraphrases that preserve the same facts and convey the different force.', [['Bavarian language reference and regional dictionaries', 'https://bwb.badw.de/bwb-digital.html']]),
   ],
   C2: [
+    r('label-a-dialect-recording', 'Write a dialect recording label', 'Keep a local word, a source note, and an appropriate gloss distinct.',
+      [['Auf da Aufnahme muaß ma guad hihörn. D’Frau sogt heid, und ihr Bruada sogt an andan Laut im selben Wort.', 'You have to listen closely to the recording. The woman says heid, and her brother uses a different sound in the same word.'],
+       ['Für d’Sachsuach brauchan ma aa des standarddeitsche Wort. Beim Mitschreibn lass ma aber stehn, wia’s d’Leit wirklich gsagt ham.', 'For topic searches we also need the Standard German word. In the transcription, though, we keep how people actually said it.']],
+      'The spelling is a model for the exercise. A recording can preserve fine sound distinctions while a search label gives readers a familiar way to retrieve the item.',
+      ['Which label serves both recording and lookup?', ['Include a faithful transcription and a Standard German search term.', 'Change the recording to fit the label.', 'Remove the searchable reference word.'], 0, 'The transcription and the search term serve different purposes.'], 'Choose a recording from the atlas and write a gloss, a locality, and a short note about one audible feature.', [audio]),
     r('translate-brotzeit-for-visitors', 'Translate a Brotzeit invitation for visitors', 'Preserve the social expectation as well as the food vocabulary.',
       [['Nach’m Wandern mach ma a Brotzeit. Jede und jeder bringt a bissl was zum Teilen mit. Getränke hamma da, soweit’s reicht.', 'After the walk we’ll have a snack meal. Everyone brings a little something to share. We’ll have drinks while they last.'], ['Für de Leit von auswärts war’s guad, wenn ma dazuschreibn, dass ma aa ohne Mitbringsel kemma ko. A Platz is für jede und jeden da.', 'For visitors from out of town, it would be good to say people can come even without bringing anything. There is a place for everyone.']],
       'Brotzeit names the meal, while the rest of the exchange negotiates what counts as participation. The first speaker suggests sharing, and the second protects the invitation from sounding conditional on a contribution.',

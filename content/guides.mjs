@@ -2,7 +2,10 @@ import { practiceGuides } from './guides-practice.mjs'
 
 import { dictionaryGuides } from './guides-dictionary.mjs'
 
+import { regionalGuides } from './guides-regional.mjs'
+
 export const guides = [
+  ...regionalGuides,
   ...dictionaryGuides,
   ...practiceGuides,
   {

@@ -6,6 +6,10 @@ const variation = ['Landesbildungsserver on Swabian regional and social variatio
 
 export const swabianDepth = {
   A1: [
+    a('ask-for-a-seat', 'Ask whether a seat is free', 'Use a short question and recognize a refusal.',
+      'Isch gives the “is” form in this model. Frei tells you the seat can be used. In the negative reply, scho means “already.”',
+      [['Isch do no frei?', 'Is this seat still free?'], ['Ja, setz di no.', 'Yes, have a seat.'], ['Noi, do sitzt scho jemand.', 'No, someone is already sitting here.']],
+      ['Which reply lets you sit down?', ['Ja, setz di no.', 'Do sitzt scho jemand.', 'Noi.'], 0, 'Setz di is the invitation to sit.'], 'Ask about a different place and write one reply allowing and one reply declining it.', [atlas]),
     a('hear-hoim-and-koi', 'Hear the vowel in hoim and koi', 'Connect common local spellings to familiar Standard German words.',
       'Hoim corresponds to heim, and koi to kein in these Stuttgart-area examples. Spellings help identify a sound, and neighboring speakers may use different vowels. Use the audio atlas to hear real examples rather than relying on English approximations.',
       [['I gang hoim.', 'I’m going home.'], ['Des isch koi Problem.', 'That’s no problem.'], ['Mir send dahoim.', 'We’re at home.']],
@@ -35,6 +39,10 @@ export const swabianDepth = {
       'Write two directions for a building you know. Give one route in and a different route out.'),
   ],
   B1: [
+    r('describe-a-short-errand', 'Describe a short errand', 'Retell a route with a reason and a detail about where you left something.',
+      [['I ben zum Bäcker ganga, weil ons Brot ausganga isch. Dr Bäcker war zu, also han i beim Nachbar gfragt. Mei Tasche han i derweil vor dr Tür abgstellt.', 'I went to the baker’s because we ran out of bread. The bakery was closed, so I asked the neighbor. Meanwhile, I left my bag by the door.']],
+      'Weil introduces a reason. Also gives the next choice. Derweil tells when the bag was set down in relation to the other actions.',
+      ['What happened while the speaker was dealing with the errand?', ['The bag was set by the door.', 'The bakery ran a special offer.', 'The speaker got on a train.'], 0, 'Derweil places the action with the bag during the errand.'], 'Retell the errand for someone looking for the bag, putting its location first.', [spelling]),
     r('use-han-and-ben-in-a-story', 'Use han and ben in a short story', 'Distinguish movement and activity in a spoken past account.',
       [['I ben gestern zu meim Bruder ganga. Mir hend zamma a Regal aufbaut. Später ben i hoim und han no a Nachricht gschriba.', 'I went to my brother’s yesterday. We put up a shelf together. Later I went home and wrote a message.']],
       'Ben appears with ganga in the movement event. Hend and han introduce completed actions. Hoim after ben carries the movement meaning in this short spoken-style ending.',
@@ -66,6 +74,11 @@ export const swabianDepth = {
       'Choose an atlas recording, write a brief sound observation, and label its place. Compare a second recording before making a general claim.', [atlas, spelling]),
   ],
   C2: [
+    r('preserve-a-register-shift', 'Preserve shifts between dialect and standard writing', 'Edit a local account while keeping both the spoken voice and the public instruction.',
+      [['Beim Fest hot dr Helfer gsagt: “Hocket eich dahinta na, do isch no Platz.” Im Aushang steht: “Bitte halten Sie den Durchgang frei.”', 'At the festival the helper said, “Sit over there in the back, there’s still room.” The sign reads, “Please keep the passage clear.”'],
+       ['Fürs Protokoll reicht’s, wenn d’Plätz und dr freie Durchgang drin send. Für d’Sammlung brauch ma au d’Wörter, wia se vor Ort gsagt worda send.', 'The minutes only need to say where seats are available and that the passage must stay clear. For the collection we also need the words as they were spoken at the scene.']],
+      'The dialect invitation and the written instruction provide different details. A meeting summary can preserve both facts, while the archive retains the original wording as evidence.',
+      ['What belongs in a faithful public summary?', ['Where to sit and which passage to keep clear.', 'Only the written notice, with no seating information.', 'Only the dialect spelling, with no instructions.'], 0, 'The summary should preserve the information contributed by both speakers and signs.'], 'Produce a two-line public summary and a separate source note about the language varieties.', [variation]),
     r('edit-a-schwabian-voice-note', 'Edit a Swabian voice note for two audiences', 'Retain informal commitments and qualify unfinished arrangements.',
       [['Wenn’s heut nomol frisch wird, stell ma d’Bänk lieber unter s Dach. Aber i sag erscht em Hausmeister Bscheid, gell?', 'If it gets chilly again today, let’s put the benches under the roof. But I’ll tell the caretaker first, okay?'], ['Für d’Einladung schreib bitte, dass ma draußen startet und drenna Platz isch. Ob d’Bänk unter s Dach kommadt, sagad mir erst, wenn der Hausmeister zugstimmt hat.', 'For the invitation please write that we start outside and there is space indoors. We’ll only say whether the benches are going under the roof once the caretaker has agreed.']],
       'Separate what the invitation can promise from what the organizers are considering. The tag gell seeks acknowledgment of the order of steps. The second passage makes the publication condition explicit.',

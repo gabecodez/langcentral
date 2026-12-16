@@ -1,3 +1,4 @@
+import { conversationEquivalents, conversationSenses } from './dictionary-conversation.mjs'
 import { everydayEquivalents, everydaySenses } from './dictionary-everyday.mjs'
 
 // Shared senses are deliberately narrow. A headword can appear under multiple senses.
@@ -75,9 +76,23 @@ const equivalents = {
   indonesian: 'halo|terima kasih|ya|tidak|hari ini|besok|kemarin|sekarang|di mana|air|roti|teh|buku|rumah|jalan|pasar|stasiun kereta|berbicara|membaca|menulis|makan|minum|pergi|datang|melihat|belajar',
   finnish: 'hei/moi|kiitos|kyllä|ei|tänään|huomenna|eilen|nyt|missä|vesi|leipä|tee|kirja|talo|katu|tori|rautatieasema|puhua|lukea|kirjoittaa|syödä|juoda|mennä|tulla|nähdä|oppia',
   icelandic: 'halló/góðan dag|takk|já|nei|í dag|á morgun|í gær|núna|hvar|vatn|brauð|te|bók|hús|gata|markaður|járnbrautarstöð|tala|lesa|skrifa|borða|drekka|fara|koma|sjá|læra',
+  catalan: 'hola|gràcies|sí|no|avui|demà|ahir|ara|on|aigua|pa|te|llibre|casa|carrer|mercat|estació de tren|parlar|llegir|escriure|menjar|beure|anar|venir|veure|aprendre',
+  galician: 'ola|grazas|si|non|hoxe|mañá|onte|agora|onde|auga|pan|té|libro|casa|rúa|mercado|estación de tren|falar|ler|escribir|comer|beber|ir|vir|ver|aprender',
+  basque: 'kaixo|eskerrik asko|bai|ez|gaur|bihar|atzo|orain|non|ur|ogi|te|liburu|etxe|kale|merkatu/azoka|tren geltoki|hitz egin|irakurri|idatzi|jan|edan|joan|etorri|ikusi|ikasi',
+  irish: 'dia duit|go raibh maith agat| | |inniu|amárach|inné|anois|cá/cén áit|uisce|arán|tae|leabhar|teach|sráid|margadh|stáisiún traenach|labhair/labhairt|léigh/léamh|scríobh/scríobhadh|ith/ithe|ól|téigh/dul|tar/teacht|feic/feiceáil|foghlaim',
+  welsh: 'helo/shwmae/s’mae|diolch|ie|nage|heddiw|yfory|ddoe|nawr/rŵan|ble/lle|dŵr|bara|te|llyfr|tŷ|stryd|marchnad|gorsaf drenau|siarad|darllen|ysgrifennu|bwyta|yfed|mynd|dod|gweld|dysgu',
+  georgian: 'გამარჯობა|მადლობა|დიახ/კი|არა|დღეს|ხვალ|გუშინ|ახლა|სად|წყალი|პური|ჩაი|წიგნი|სახლი|ქუჩა|ბაზარი|რკინიგზის სადგური|ლაპარაკი|კითხვა|წერა|ჭამა|სმა|წასვლა|მოსვლა|დანახვა|სწავლა',
 }
 
 const localSenses = [
+  ['my-name-is', 'my name is', 'expression', 'A formula used to give your name when introducing yourself.',
+    { catalan: 'em dic', galician: 'chámome', basque: 'nire izena … da', irish: 'is mise', welsh: '… dw i', georgian: 'მე მქვია', german: 'ich heiße', french: 'je m’appelle', swabian: 'i heiß', esperanto: 'mi nomiĝas' }],
+  ['where-are-you', 'where are you?', 'question', 'A question asking for the listener’s present location.',
+    { basque: 'non zaude?', georgian: 'სად ხარ?', catalan: 'on ets?', galician: 'onde estás?', welsh: 'ble wyt ti?', irish: 'cá bhfuil tú?', hindi: 'आप कहाँ हैं?', japanese: 'どこにいますか', korean: '어디에 있어요?' }],
+  ['good-morning', 'good morning', 'greeting', 'A greeting used when meeting someone during the morning.',
+    { catalan: 'bon dia', galician: 'bos días', basque: 'egun on', welsh: 'bore da', irish: 'maidin mhaith', georgian: 'დილა მშვიდობისა', german: 'guten Morgen', 'swiss-german': 'guete Morge', italian: 'buongiorno', french: 'bonjour', esperanto: 'bonan matenon', indonesian: 'selamat pagi' }],
+  ['go-together', 'go together', 'expression', 'To travel somewhere in company, at the same time.',
+    { georgian: 'ერთად წასვლა', welsh: 'mynd gyda’n gilydd/efo’n gilydd', irish: 'dul le chéile', catalan: 'anar junts/anar juntes', galician: 'ir xuntos/ir xuntas', basque: 'elkarrekin joan', spanish: 'ir juntos/ir juntas', esperanto: 'iri kune' }],
   ['want-coffee', 'would like', 'polite request', 'A softened way to ask for something or say what you would like.',
     { bavarian: 'i hätt gern', swabian: 'i hätt gern', 'swiss-german': 'ich hett gärn', german: 'ich hätte gern', french: 'je voudrais', dutch: 'ik zou graag willen', flemish: 'ik zou graag willen' }],
   ['maquis', 'open-air restaurant', 'regional noun', 'A casual restaurant or bar in Côte d’Ivoire serving food and drinks.',
@@ -107,14 +122,16 @@ const localSenses = [
 const forms = value => value.split('/').map(form => form.trim()).filter(Boolean)
 
 export function makeSenses(courses) {
-  const definitions = [...sharedSenses, ...everydaySenses]
+  const definitions = [...sharedSenses, ...everydaySenses, ...conversationSenses]
   const columns = Object.fromEntries(Object.entries(equivalents).map(([course, terms]) => {
     const core = terms.split('|')
     const everyday = everydayEquivalents[course]?.split('|')
-    if (core.length !== sharedSenses.length || everyday?.length !== everydaySenses.length) {
+    const conversation = conversationEquivalents[course]?.split('|')
+    if (core.length !== sharedSenses.length || everyday?.length !== everydaySenses.length ||
+        conversation?.length !== conversationSenses.length) {
       throw new Error('Incorrect dictionary columns for ' + course)
     }
-    return [course, [...core, ...everyday].map(forms)]
+    return [course, [...core, ...everyday, ...conversation].map(forms)]
   }))
   for (const { id } of courses) {
     if (!columns[id]) throw new Error('Missing shared dictionary terms for ' + id)

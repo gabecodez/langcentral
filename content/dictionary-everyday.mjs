@@ -61,4 +61,10 @@ export const everydayEquivalents = {
   indonesian: 'baik/bagus|baru|besar|kecil|teman|keluarga|makanan|uang|nama|bekerja|membantu|bertanya|membeli|membuka|menutup|menunggu',
   finnish: 'hyvä|uusi|iso/suuri|pieni|ystävä|perhe|ruoka|raha|nimi|työskennellä|auttaa|kysyä|ostaa|avata|sulkea|odottaa',
   icelandic: 'góður/góð/gott|nýr/ný/nýtt|stór/stórt|lítill/lítil/lítið|vinur/vinkona|fjölskylda|matur|peningar|nafn|vinna|hjálpa|spyrja|kaupa|opna|loka|bíða',
+  catalan: 'bo/bona|nou/nova|gran|petit/petita|amic/amiga|família|menjar/aliment|diners|nom|treballar|ajudar|preguntar|comprar|obrir|tancar|esperar',
+  galician: 'bo/boa|novo/nova|grande|pequeno/pequena|amigo/amiga|familia|comida|diñeiro/cartos|nome|traballar|axudar|preguntar|comprar|abrir|pechar|agardar/esperar',
+  basque: 'on|berri|handi|txiki|lagun|familia|janari|diru|izen|lan egin|lagundu|galdetu|erosi|ireki|itxi|itxaron',
+  irish: 'maith|nua|mór|beag|cara|teaghlach/clann|bia|airgead|ainm|oibrigh/obair|cuidigh/cuidiú|fiafraigh/fiafraí|ceannaigh/ceannach|oscail/oscailt|dún/dúnadh|fan/fanacht',
+  welsh: 'da|newydd|mawr|bach|ffrind/cyfaill|teulu|bwyd|arian/pres|enw|gweithio|helpu|gofyn|prynu|agor|cau|aros/disgwyl',
+  georgian: 'კარგი|ახალი|დიდი|პატარა|მეგობარი|ოჯახი|საჭმელი/საკვები|ფული|სახელი|მუშაობა|დახმარება|შეკითხვა/კითხვა|ყიდვა|გაღება|დახურვა|ლოდინი',
 }

@@ -2,6 +2,7 @@ import { verbs as germanVerbs } from './german-verbs.mjs'
 import { additionalVerbData } from './additional-verbs.mjs'
 import { newVerbData } from './new-verb-courses.mjs'
 import { moreVerbs } from './more-verb-courses.mjs'
+import { regionalVerbs } from './regional-verbs.mjs'
 
 function profile(language, pronouns, formLabels, characters, rows) {
   const subjectLabels = Object.fromEntries(pronouns.split('|').map((label, i) => [i + 1, label]))
@@ -66,7 +67,7 @@ function kanaSuffix(stems, suffix) {
   return stems.split('/').map(stem => stem + suffix).join('/')
 }
 
-const additionalProfiles = Object.fromEntries(Object.entries({ ...additionalVerbData, ...newVerbData, ...moreVerbs }).map(([id, entry]) => {
+const additionalProfiles = Object.fromEntries(Object.entries({ ...additionalVerbData, ...newVerbData, ...moreVerbs, ...regionalVerbs }).map(([id, entry]) => {
   const { language, formLabels, characters, rows, description, script } = entry
   const trainer = script ? scriptProfile(language, formLabels, rows, /[ \u200c\p{Letter}\p{Mark}’]/u)
     : profile(language, '', formLabels, characters, rows)

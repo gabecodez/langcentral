@@ -24,15 +24,16 @@ test('publishes only linked static assets, including under a project subpath', (
     const files = readdirSync(output, { recursive: true, withFileTypes: true })
       .filter(entry => entry.isFile()).map(entry => join(entry.parentPath, entry.name))
     const lessonCount = courses.reduce((count, course) => count + course.lessons.length, 0)
-    assert.ok(lessonCount >= 490)
-    assert.ok(guides.length >= 18)
+    assert.ok(lessonCount >= 559)
+    assert.ok(guides.length >= 26)
     const dictionary = buildDictionary(courses)
     assert.equal(routes.length, 7 + guides.length + courses.length * 2 + lessonCount + dictionary.languages.length + dictionary.senses.length)
     assert.ok(routes.includes('practice'))
     const additions = ['bavarian', 'swabian', 'swiss-german', 'african-french', 'chinese', 'vietnamese', 'esperanto',
       'toki-pona', 'russian', 'ukrainian', 'czech', 'mexican-spanish', 'latin', 'european-portuguese',
       'hindi', 'urdu', 'nepali', 'hungarian', 'norwegian', 'flemish', 'spain-spanish', 'danish', 'romansh',
-      'romanian', 'greek', 'bcms', 'arabic', 'persian', 'turkish', 'indonesian', 'finnish', 'icelandic']
+      'romanian', 'greek', 'bcms', 'arabic', 'persian', 'turkish', 'indonesian', 'finnish', 'icelandic',
+      'catalan', 'galician', 'basque', 'irish', 'welsh', 'georgian']
     for (const id of additions) assert.ok(routes.includes('courses/' + id + '/introductions'), id)
     for (const { id, language, flag, lessons } of courses) {
       assert.ok(routes.includes('courses/' + id + '/introductions'))
@@ -152,7 +153,8 @@ test('redirect builds preserve known course and lesson paths', () => {
 
 test('lesson check indexes and escaping stay valid', () => {
   const expanded = new Map([
-    ['bavarian', 20], ['swabian', 20], ['esperanto', 20],
+    ['bavarian', 23], ['swabian', 23], ['esperanto', 23],
+    ['catalan', 10], ['galician', 10], ['basque', 10], ['irish', 10], ['welsh', 10], ['georgian', 10],
     ['swiss-german', 14], ['toki-pona', 14], ['latin', 14],
   ])
   assert.equal(escape('<tag attr="x"> &'), '&lt;tag attr=&quot;x&quot;&gt; &amp;')
@@ -263,6 +265,12 @@ test('every course has a filterable trainer with appropriate forms and language'
     ['indonesian', 'tulis', 'completed', '1', 'sudah menulis'],
     ['finnish', 'syödä', 'negative', '1', 'en syö'],
     ['icelandic', 'sjá', 'past', '1', 'sá'],
+    ['catalan', 'llegir', 'past', '1', 'vaig llegir'],
+    ['galician', 'ler', 'past', '1', 'lin'],
+    ['basque', 'irakurri (read)', 'second', '1', 'irakurtzen duzu'],
+    ['irish', 'oscail (open)', 'past', '1', "d'oscail mé"],
+    ['welsh', 'darllen (read)', 'negative', '1', 'dydw i ddim yn darllen'],
+    ['georgian', 'წერა (write)', 'third', '1', 'წერს'],
   ]
   const [swedish] = makeQuestions(verbCourses.swedish, { infinitive: 'gå', form: 'present' })
   assert.equal(swedish.prompt, 'gå')
@@ -278,8 +286,8 @@ test('dictionary matches whole meanings, accents and script variants and links t
   const data = buildDictionary(courses)
   const lookup = createDictionaryLookup(data)
   assert.equal(data.languages.length, courses.length + 1)
-  assert.ok(data.senses.length >= 54)
-  assert.ok(data.examples.length >= 1000)
+  assert.ok(data.senses.length >= 70)
+  assert.ok(data.examples.length >= 1200)
   for (const course of courses) {
     const entries = data.senses.filter(sense => sense.terms[course.id])
     assert.ok(entries.length >= 30, course.id)
@@ -300,6 +308,12 @@ test('dictionary matches whole meanings, accents and script variants and links t
   assert.equal(lookup({ text: 'чај', from: 'bcms' }).entries[0].sense.id, 'tea')
   assert.deepEqual(lookup({ text: 'कल', from: 'hindi' }).entries.map(({ sense }) => sense.id), ['tomorrow', 'yesterday'])
   assert.equal(lookup({ text: '<svg onload=1>' }).entries.length, 0)
+  const library = lookup({ text: 'liburutegi', from: 'basque', to: 'welsh' }).entries[0]
+  assert.equal(library.sense.id, 'library')
+  assert.deepEqual(library.sense.terms.welsh, ['llyfrgell'])
+  assert.equal(lookup({ text: 'ტრენ', from: 'georgian', to: 'english' }).entries.length, 0)
+  assert.equal(lookup({ text: 'მატარებელი', from: 'georgian', to: 'english' }).entries[0].sense.id, 'train')
+  assert.deepEqual(lookup({ text: 'mañá', from: 'galician' }).entries.map(({ sense }) => sense.id), ['tomorrow', 'morning'])
   const scope = lookup({ from: 'bavarian', lesson: 'introductions' })
   assert.ok(scope.examples.length > 0)
   assert.ok(scope.examples.every(example => example.course === 'bavarian' && example.lesson === 'introductions'))
