@@ -12,6 +12,8 @@ import { escape, groupLessons } from '../site/templates.mjs'
 import { courses } from '../content/courses.mjs'
 import { levels } from '../content/courses/levels.mjs'
 import { guides } from '../content/guides.mjs'
+import { buildDictionary } from '../site/dictionary.mjs'
+import { createDictionaryLookup } from '../site/assets/dictionary-lookup.js'
 
 test('publishes only linked static assets, including under a project subpath', () => {
   const output = mkdtempSync(join(tmpdir(), 'langcentral-site-test-'))
@@ -22,14 +24,15 @@ test('publishes only linked static assets, including under a project subpath', (
     const files = readdirSync(output, { recursive: true, withFileTypes: true })
       .filter(entry => entry.isFile()).map(entry => join(entry.parentPath, entry.name))
     const lessonCount = courses.reduce((count, course) => count + course.lessons.length, 0)
-    assert.ok(lessonCount >= 442)
-    assert.ok(guides.length >= 10)
-    assert.equal(routes.length, 6 + guides.length + courses.length * 2 + lessonCount)
+    assert.ok(lessonCount >= 490)
+    assert.ok(guides.length >= 18)
+    const dictionary = buildDictionary(courses)
+    assert.equal(routes.length, 7 + guides.length + courses.length * 2 + lessonCount + dictionary.languages.length + dictionary.senses.length)
     assert.ok(routes.includes('practice'))
     const additions = ['bavarian', 'swabian', 'swiss-german', 'african-french', 'chinese', 'vietnamese', 'esperanto',
       'toki-pona', 'russian', 'ukrainian', 'czech', 'mexican-spanish', 'latin', 'european-portuguese',
       'hindi', 'urdu', 'nepali', 'hungarian', 'norwegian', 'flemish', 'spain-spanish', 'danish', 'romansh',
-      'romanian', 'greek', 'bcms']
+      'romanian', 'greek', 'bcms', 'arabic', 'persian', 'turkish', 'indonesian', 'finnish', 'icelandic']
     for (const id of additions) assert.ok(routes.includes('courses/' + id + '/introductions'), id)
     for (const { id, language, flag, lessons } of courses) {
       assert.ok(routes.includes('courses/' + id + '/introductions'))
@@ -45,6 +48,8 @@ test('publishes only linked static assets, including under a project subpath', (
         assert.doesNotMatch(trainer, /class="language-flag"/)
       }
       const coursePage = readFileSync(join(output, 'courses', id, 'index.html'), 'utf8')
+      assert.ok(routes.includes('dictionary/' + id))
+      assert.match(coursePage, /Browse dictionary/)
       assert.ok(coursePage.includes('data-course-progress="' + id + '"'))
       assert.match(coursePage, /data-resume-course href="introductions\/">Start course/)
       assert.match(coursePage, /src="[^"]+\/course-progress\.js"/)
@@ -67,9 +72,9 @@ test('publishes only linked static assets, including under a project subpath', (
       }
     }
     assert.equal(files.filter(file => file.endsWith('.html')).length, routes.length + 1)
-    assert.equal(files.length, routes.length + 21 + new Set(courses.map(course => course.flag).filter(Boolean)).size)
+    assert.equal(files.length, routes.length + 24 + new Set(courses.map(course => course.flag).filter(Boolean)).size)
     for (const asset of ['icon.png', 'langcentral-logo.svg', 'github-mark.svg', 'github-mark-LICENSE.txt', 'dm-sans.woff2',
-      'dm-sans-OFL.txt', 'styles.css', 'trainer.js', 'verb-logic.js', 'lesson.js', 'verbs.js', 'globe.js', 'globe-motion.js', 'progress-store.js', 'course-progress.js', 'progress-settings.js', 'flags/LICENSE.txt']) {
+      'dm-sans-OFL.txt', 'styles.css', 'dictionary.js', 'dictionary-lookup.js', 'dictionary-data.js', 'trainer.js', 'verb-logic.js', 'lesson.js', 'verbs.js', 'globe.js', 'globe-motion.js', 'progress-store.js', 'course-progress.js', 'progress-settings.js', 'flags/LICENSE.txt']) {
       assert.ok(existsSync(join(output, 'assets', asset)), asset)
     }
     for (const route of [...routes, 'invalid/deep']) {
@@ -80,9 +85,9 @@ test('publishes only linked static assets, including under a project subpath', (
       assert.equal((page.match(/<img[^>]+langcentral-logo\.svg/g) ?? []).length, 2)
       const nav = page.match(/<nav class="site-nav"[^>]*>([\s\S]*?)<\/nav>/)?.[1]
       assert.ok(nav, 'Missing main navigation: ' + file)
-      assert.equal((nav.match(/<svg[^>]+aria-hidden="true"[^>]*>/g) ?? []).length, 3)
+      assert.equal((nav.match(/<svg[^>]+aria-hidden="true"[^>]*>/g) ?? []).length, 4)
       assert.match(nav, /<img[^>]+github-mark\.svg[^>]+alt=""[^>]+aria-hidden="true"/)
-      assert.equal((nav.match(/<a\s/g) ?? []).length, 4)
+      assert.equal((nav.match(/<a\s/g) ?? []).length, 5)
       assert.doesNotMatch(page, /\son[a-z]+=|<script(?![^>]*\ssrc=)|googletagmanager|<\?php/i)
       for (const [, link] of page.matchAll(/(?:href|src)="([^"]+)"/g)) {
         if (link.startsWith('#') || link.startsWith('https://')) continue
@@ -111,6 +116,17 @@ test('publishes only linked static assets, including under a project subpath', (
     const sitemap = readFileSync(join(output, 'sitemap.xml'), 'utf8')
     assert.equal((sitemap.match(/<loc>/g) ?? []).length, routes.length)
     assert.ok(sitemap.includes(origin + base + 'courses/german/verb-game/'))
+    assert.ok(sitemap.includes(origin + base + 'dictionary/meaning/water/'))
+    const dictionaryPage = readFileSync(join(output, 'dictionary/index.html'), 'utf8')
+    assert.match(dictionaryPage, /aria-current="location"/)
+    assert.match(dictionaryPage, /<noscript>/)
+    const waterPage = readFileSync(join(output, 'dictionary/meaning/water/index.html'), 'utf8')
+    assert.match(waterPage, /<h1>water<\/h1>/)
+    assert.match(waterPage, /lang="ar" dir="auto">ماء/)
+    assert.match(waterPage, /lang="ja" dir="auto">水/)
+    const guide = readFileSync(join(output, 'blog/compare-a-meaning-across-languages/index.html'), 'utf8')
+    assert.match(guide, /dictionary\/meaning\/no\//)
+
   } finally {
     rmSync(output, { recursive: true, force: true })
   }
@@ -241,6 +257,12 @@ test('every course has a filterable trainer with appropriate forms and language'
     ['romanian', 'a vorbi', 'third', '1', 'vorbește'],
     ['greek', 'είμαι', 'second', '1', 'είσαι'],
     ['bcms', 'pisati', 'plural', '1', 'pišu'],
+    ['arabic', 'شرب', 'present', '1', 'أشرب'],
+    ['persian', 'نوشتن', 'present', '1', 'می‌نویسم'],
+    ['turkish', 'gitmek', 'past', '1', 'gittim'],
+    ['indonesian', 'tulis', 'completed', '1', 'sudah menulis'],
+    ['finnish', 'syödä', 'negative', '1', 'en syö'],
+    ['icelandic', 'sjá', 'past', '1', 'sá'],
   ]
   const [swedish] = makeQuestions(verbCourses.swedish, { infinitive: 'gå', form: 'present' })
   assert.equal(swedish.prompt, 'gå')
@@ -250,6 +272,39 @@ test('every course has a filterable trainer with appropriate forms and language'
     const prompt = makeQuestions(profile, { infinitive, form }).find(item => item.id.endsWith('|' + subject))
     assert.ok(isAnswer(answer, prompt.answer, profile.language), course + ' ' + answer)
   }
+})
+
+test('dictionary matches whole meanings, accents and script variants and links to bilingual lessons', () => {
+  const data = buildDictionary(courses)
+  const lookup = createDictionaryLookup(data)
+  assert.equal(data.languages.length, courses.length + 1)
+  assert.ok(data.senses.length >= 54)
+  assert.ok(data.examples.length >= 1000)
+  for (const course of courses) {
+    const entries = data.senses.filter(sense => sense.terms[course.id])
+    assert.ok(entries.length >= 30, course.id)
+    assert.ok(data.examples.some(example => example.course === course.id), course.id)
+  }
+  const water = lookup({ text: 'eau', from: 'french', to: 'german' }).entries[0]
+  assert.deepEqual(water.sense.terms.german, ['Wasser'])
+  assert.ok(water.sense.definition)
+  const pair = lookup({ text: 'Buch', from: 'german', to: 'french' })
+  assert.deepEqual(pair.entries[0].sense.terms.french, ['livre'])
+  assert.deepEqual([...new Set(pair.examples.map(example => example.course))].sort(), ['french', 'german'])
+  const book = lookup({ text: 'book', from: 'english', to: 'japanese' })
+  assert.deepEqual(book.entries[0].sense.terms.japanese, ['本', 'ほん'])
+  assert.ok(book.examples.length > 0)
+  assert.ok(book.examples.every(example => example.course === 'japanese' && example.lesson && example.title))
+  assert.equal(lookup({ text: 'hût', from: 'swiss-german' }).entries[0].sense.id, 'today')
+  assert.equal(lookup({ text: 'كَتَبَ', from: 'arabic' }).entries[0].sense.id, 'write')
+  assert.equal(lookup({ text: 'чај', from: 'bcms' }).entries[0].sense.id, 'tea')
+  assert.deepEqual(lookup({ text: 'कल', from: 'hindi' }).entries.map(({ sense }) => sense.id), ['tomorrow', 'yesterday'])
+  assert.equal(lookup({ text: '<svg onload=1>' }).entries.length, 0)
+  const scope = lookup({ from: 'bavarian', lesson: 'introductions' })
+  assert.ok(scope.examples.length > 0)
+  assert.ok(scope.examples.every(example => example.course === 'bavarian' && example.lesson === 'introductions'))
+  assert.ok(scope.entries.some(({ sense }) => sense.id === 'hello'))
+  assert.ok(!scope.entries.some(({ sense }) => sense.id === 'train-station'))
 })
 
 test('the globe rotates, repels nearby glyphs, and recovers after a click', () => {

@@ -1,4 +1,5 @@
 import { posix } from 'node:path'
+import { dictionaryPath, sensePath } from './dictionary.mjs'
 import { cefrReference, levels } from '../content/courses/levels.mjs'
 
 export const coursePath = course => 'courses/' + course.id
@@ -14,6 +15,7 @@ const e = escape
 const navIcons = {
   courses: '<path d="M12 7v14m0-14a7 7 0 0 0-7-4H3v15h2a7 7 0 0 1 7 3 7 7 0 0 1 7-3h2V3h-2a7 7 0 0 0-7 4Z"/>',
   game: '<path d="M20 7h-9a4 4 0 0 0-4 4v1m10-8 3 3-3 3M4 17h9a4 4 0 0 0 4-4v-1M7 14l-3 3 3 3"/>',
+  dictionary: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/>',
   blog: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8m-8 4h8m-8 4h5"/>',
 }
 
@@ -61,6 +63,7 @@ export function layout({ title, description, section, links, body, script }) {
       </div>
       <nav class="site-nav" aria-label="Main navigation">
         ${nav('courses', links.page('courses'), 'Courses')}
+        ${nav('dictionary', links.page('dictionary'), 'Dictionary')}
         ${nav('game', links.page('practice'), 'Verb trainer')}
         ${nav('blog', links.page('blog'), 'Blog')}
         ${nav('github', sourceUrl, 'GitHub')}
@@ -103,13 +106,14 @@ export function courseCards(courses, links, heading = 'h3') {
 }
 
 const courseGroups = [
-  ['germanic', 'Germanic languages', ['german', 'bavarian', 'swabian', 'swiss-german', 'dutch', 'flemish', 'swedish', 'norwegian', 'danish']],
+  ['germanic', 'Germanic languages', ['german', 'bavarian', 'swabian', 'swiss-german', 'dutch', 'flemish', 'swedish', 'norwegian', 'danish', 'icelandic']],
   ['romance', 'Romance languages and Latin', ['french', 'african-french', 'spanish', 'mexican-spanish', 'spain-spanish',
     'portuguese', 'european-portuguese', 'italian', 'romanian', 'romansh', 'latin']],
   ['slavic', 'Slavic languages', ['polish', 'russian', 'ukrainian', 'czech', 'bcms']],
-  ['central-and-southeastern-europe', 'Central and Southeastern Europe', ['hungarian', 'greek']],
+  ['central-and-southeastern-europe', 'Other European languages', ['hungarian', 'greek', 'finnish']],
+  ['west-asia', 'West Asia and North Africa', ['arabic', 'persian', 'turkish']],
   ['south-asia', 'South Asia', ['hindi', 'urdu', 'nepali']],
-  ['east-and-southeast-asia', 'East and Southeast Asia', ['japanese', 'korean', 'chinese', 'vietnamese']],
+  ['east-and-southeast-asia', 'East and Southeast Asia', ['japanese', 'korean', 'chinese', 'vietnamese', 'indonesian']],
   ['constructed', 'Constructed languages', ['esperanto', 'toki-pona']],
 ]
 
@@ -143,7 +147,7 @@ export function homePage(courses, guides, links) {
       <p class="lede">Study ${courses.length} languages with A1–C2 learning paths, bilingual examples, and verb practice.</p>
       <div class="actions">
         <a class="button" href="${links.page('courses')}">Explore courses</a>
-        <a class="button secondary" href="${links.page('practice')}">Practice verbs</a>
+        <a class="button secondary" href="${links.page('dictionary')}">Open dictionary</a>
       </div>
     </div>
     <figure class="letter-globe" data-globe>
@@ -237,6 +241,7 @@ export function coursePage(course, links) {
       <div class="actions">
         <a class="button" data-resume-course href="${links.page(lessonPath(course, course.lessons[0]))}">Start course</a>
         <a class="button secondary" href="${links.page(gamePath(course))}">Open the verb trainer</a>
+        <a class="button secondary" href="${links.page(dictionaryPath(course))}">Browse dictionary</a>
       </div>
       <p class="page-detail" data-progress-unavailable role="status" hidden>This browser isn’t saving progress.</p>
     </div>
@@ -298,6 +303,7 @@ export function lessonPage(course, lesson, index, links) {
       <p class="page-detail">${e(level)} level, lesson ${index + 1} of ${course.lessons.length}</p>
       <p class="completed-lesson" data-lesson-completed role="status" hidden>Lesson completed</p>
       <p class="lede">${e(lesson.summary)}</p>
+      ${lesson.sections.some(part => part.examples.length) ? `<a class="text-link" href="${links.page('dictionary')}?from=${e(course.id)}&amp;lesson=${e(lesson.id)}">Find this lesson’s examples in the dictionary ${arrow}</a>` : ''}
     </header>
     ${lesson.sections.map(part => `<section class="explanation">
       <h2>${e(part.title)}</h2>
@@ -346,7 +352,11 @@ export function guidePage(guide, course, links) {
     ${guide.sections.map(([title, text]) => `<section class="explanation">
       <h2>${e(title)}</h2><p>${e(text)}</p>
     </section>`).join('')}
-    <a class="text-link" href="${links.page(coursePath(course) + '/' + guide.lesson)}">Practice with a lesson ${arrow}</a>
+    <div class="actions">
+      <a class="button" href="${links.page(coursePath(course) + '/' + guide.lesson)}">Practice with a lesson</a>
+      <a class="button secondary" href="${links.page(dictionaryPath(course))}">Browse ${e(course.name)} vocabulary</a>
+      ${guide.meaning ? `<a class="button secondary" href="${links.page(sensePath({ id: guide.meaning }))}">Compare this meaning</a>` : ''}
+    </div>
   </article>`
 }
 
@@ -363,6 +373,7 @@ export function practicePage(courses, verbCourses, links) {
 export function trainerPage(course, { formLabels, verbs, language, characters, onScreenKeyboard, description }, links) {
   const keyButtons = characters.map(char => {
     if (char === ' ') return '<button type="button" data-char=" ">Space</button>'
+    if (char === '\u200c') return '<button type="button" data-char="&#8204;">Half-space</button>'
     const label = /\p{Mark}/u.test(char) ? '◌' + char : char
     return `<button type="button" data-char="${e(char)}" lang="${e(language)}">${e(label)}</button>`
   }).join('')

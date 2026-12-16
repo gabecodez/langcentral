@@ -155,11 +155,34 @@ button:disabled { opacity: .6; cursor: default; }
 .trainer-settings { display: grid; gap: .4rem; align-content: start; }
 .trainer-settings h2 { font-size: 1.5rem; }
 .trainer-settings label { font-weight: 650; }
-.trainer-settings select, .answer { border: 1px solid #878fac; background: var(--white); color: var(--ink); border-radius: .3rem; padding: .5rem .65rem; width: 100%; }
+.trainer-settings select, .dictionary-form select, .answer { border: 1px solid #878fac; background: var(--white); color: var(--ink); border-radius: .3rem; padding: .5rem .65rem; width: 100%; }
 .script-keyboard { margin-top: .7rem; }
 .characters { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .65rem; }
 .characters button { min-width: 2.6rem; min-height: 2.6rem; border: 1px solid #878fac; border-radius: .3rem; background: var(--white); color: var(--ink); }
 .trainer-settings p { margin-top: .7rem; }
+.dictionary-search { margin-block: 0 2.5rem; }
+.dictionary-form { display: grid; grid-template-columns: minmax(0, 2.2fr) repeat(2, minmax(0, 1fr)) auto; align-items: end; gap: .75rem; }
+.dictionary-form label { display: block; font-weight: 650; }
+.dictionary-form .button { min-height: 2.72rem; padding-block: .4rem; }
+.dictionary-scope { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-top: .8rem; }
+.dictionary-search [role=status] { margin-block: 1rem; }
+.dictionary-search [role=status]:empty { display: none; }
+.dictionary-search section { margin-block: 1.7rem; }
+.dictionary-search section > button { margin-block: .8rem; }
+.dictionary-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; margin-block: 1rem; }
+.dictionary-card { padding: 1rem 1.2rem; background: var(--white); border: 1px solid var(--rule); border-radius: .55rem; overflow-wrap: anywhere; }
+.dictionary-card h2, .dictionary-card h3 { font-size: 1.3rem; }
+.dictionary-card > .page-detail { margin-bottom: .3rem; }
+.dictionary-card p:last-child { margin-bottom: 0; }
+.dictionary-example { border-inline-start: 2px solid var(--brand-lavender); margin: .8rem 0; padding-inline-start: .8rem; }
+.dictionary-example p { margin-bottom: .3rem; }
+.dictionary-example p[lang] { text-align: start; }
+.dictionary-translations { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: .25rem .55rem; }
+.dictionary-translations dt { color: var(--muted); }
+.dictionary-translations dd { margin: 0; }
+.dictionary-index { padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: .65rem; }
+.dictionary-index a { display: block; height: 100%; padding: .6rem .75rem; border: 1px solid var(--rule); border-radius: .38rem; background: var(--white); }
+.dictionary-word { font-size: 1.13rem; font-weight: 650; }
 .self-host .actions { margin-bottom: 2rem; }
 .self-host pre { padding: 1rem; overflow-x: auto; background: var(--lavender); border: 1px solid var(--rule); border-radius: .45rem; }
 .self-host code { font-family: ui-monospace, monospace; }
@@ -172,13 +195,17 @@ button:disabled { opacity: .6; cursor: default; }
   .letter-globe { max-width: 21rem; }
 }
 @media (max-width: 500px) {
-  .card-grid { grid-template-columns: 1fr; }
+  .card-grid, .dictionary-list { grid-template-columns: 1fr; }
+}
+@media (max-width: 660px) {
+  .dictionary-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dictionary-query, .dictionary-form .button { grid-column: 1 / -1; }
 }
 @media (max-width: 620px) {
   .header-inner { display: grid; grid-template-columns: minmax(0, 1fr); gap: .6rem; padding-block: .75rem .6rem; }
   .header-inner .wordmark img { width: 106px; }
-  .site-nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .site-nav__link { flex-direction: column; gap: .25rem; min-height: 3.1rem; padding: .35rem .12rem; font-size: .78rem; }
+  .site-nav { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.22fr) minmax(0, 1.12fr) minmax(0, .76fr) minmax(0, .9fr); }
+  .site-nav__link { flex-direction: column; gap: .25rem; min-height: 3.1rem; padding: .35rem .08rem; font-size: clamp(.7rem, 3.1vw, .78rem); }
   .site-nav__link--source { margin-inline-start: 0; }
   .site-nav__icon { width: 17px; height: 17px; }
 }

@@ -9,9 +9,13 @@ import { norwegian, danish, flemish, spainSpanish } from './north-and-west-europ
 import { hungarian, romanian, greek } from './central-and-southern-europe.mjs'
 import { romansh, bcms } from './romansh-and-bcms.mjs'
 
+import { arabic, persian, turkish } from './west-asian.mjs'
+import { indonesian, finnish, icelandic } from './indonesian-and-nordic.mjs'
+
 export const additionalCourses = [
   bavarian, swabian, swissGerman, africanFrench, mandarin, vietnamese, esperanto,
   tokiPona, russian, ukrainian, czech, mexicanSpanish, latin, europeanPortuguese,
   hindi, urdu, nepali, hungarian, norwegian, flemish, spainSpanish, danish,
   romansh, romanian, greek, bcms,
+  arabic, persian, turkish, indonesian, finnish, icelandic,
 ]

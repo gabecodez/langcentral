@@ -3,6 +3,8 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { courses } from '../content/courses.mjs'
 import { guides } from '../content/guides.mjs'
+import { buildDictionary, dictionaryPath, examplesBySense, sensePath } from './dictionary.mjs'
+import { dictionaryHome, languageDictionary, meaningDictionary } from './dictionary-pages.mjs'
 import { verbCourses } from '../content/verb-courses.mjs'
 import {
   courseCatalogue, coursePage, coursePath, escape, gamePath, guideCards, guidePage, guidePath,
@@ -66,6 +68,18 @@ export function build({ output = dist, siteUrl = process.env.SITE_URL, redirectS
     links => intro('Courses', coursesDescription) + courseCatalogue(courses, links), 'courses')
   const practiceDescription = 'Practice common verb forms and sentence patterns in every LangCentral course.'
   page('practice', 'Verb trainer', practiceDescription, links => practicePage(courses, verbCourses, links), 'game')
+  const dictionary = buildDictionary(courses)
+  const samples = redirect ? null : examplesBySense(dictionary)
+  page('dictionary', 'Dictionary', 'Multilingual definitions and examples from LangCentral courses.',
+    links => dictionaryHome(dictionary, links), 'dictionary', 'dictionary.js')
+  for (const language of dictionary.languages) {
+    page(dictionaryPath(language), language.name + ' dictionary', 'Look up terms in ' + language.name + '.',
+      links => languageDictionary(language, dictionary, samples, links), 'dictionary')
+  }
+  for (const sense of dictionary.senses) {
+    page(sensePath(sense), sense.gloss + ' in other languages', sense.definition,
+      links => meaningDictionary(sense, dictionary, samples, links), 'dictionary')
+  }
   const flags = new Set()
   for (const course of courses) {
     if (course.flag) {
@@ -87,6 +101,9 @@ export function build({ output = dist, siteUrl = process.env.SITE_URL, redirectS
     links => intro('Study guides', guideDescription) + guideCards(guides, links, 'h2'), 'blog')
   for (const guide of guides) {
     const course = courses.find(item => item.id === guide.course)
+    if (guide.meaning && !dictionary.senses.some(sense => sense.id === guide.meaning)) {
+      throw new Error('Unknown guide dictionary meaning: ' + guide.id)
+    }
     if (!course?.lessons.some(lesson => lesson.id === guide.lesson)) {
       throw new Error('Unknown guide lesson: ' + guide.id)
     }
@@ -108,11 +125,12 @@ export function build({ output = dist, siteUrl = process.env.SITE_URL, redirectS
     '<a class="button" href="' + errorLinks.page('courses') + '">Browse courses</a>' }))
 
   for (const asset of ['icon.png', 'langcentral-logo.svg', 'github-mark.svg', 'github-mark-LICENSE.txt', 'dm-sans.woff2',
-    'dm-sans-OFL.txt', 'styles.css', 'lesson.js', 'trainer.js', 'verb-logic.js', 'globe.js', 'globe-motion.js', 'progress-store.js', 'course-progress.js', 'progress-settings.js', 'flags/LICENSE.txt', ...flags]) {
+    'dm-sans-OFL.txt', 'styles.css', 'dictionary.js', 'dictionary-lookup.js', 'lesson.js', 'trainer.js', 'verb-logic.js', 'globe.js', 'globe-motion.js', 'progress-store.js', 'course-progress.js', 'progress-settings.js', 'flags/LICENSE.txt', ...flags]) {
     const target = join(output, 'assets', asset)
     mkdirSync(dirname(target), { recursive: true })
     copyFileSync(new URL('./assets/' + asset, import.meta.url), target)
   }
+  write('assets/dictionary-data.js', 'export const dictionary = ' + JSON.stringify(dictionary) + '\n')
   write('assets/verbs.js', 'export const verbCourses = ' + JSON.stringify(verbCourses) + '\n')
   write('.nojekyll', '')
   if (site) {
