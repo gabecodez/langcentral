@@ -1,6 +1,6 @@
 export const guides = [
   {
-    id: 'recall-before-you-reread', topic: 'Study habits', minutes: 4,
+    id: 'recall-before-you-reread', minutes: 4,
     title: 'Recall before you reread',
     summary: 'Turn a familiar-looking page into a check of what you can actually produce.',
     sections: [
@@ -11,7 +11,7 @@ export const guides = [
     course: 'french', lesson: 'articles',
   },
   {
-    id: 'learn-nouns-in-pairs', topic: 'Vocabulary', minutes: 3,
+    id: 'learn-nouns-in-pairs', minutes: 3,
     title: 'Learn the article with the noun',
     summary: 'Build vocabulary cards that also help you assemble a sentence.',
     sections: [
@@ -22,7 +22,7 @@ export const guides = [
     course: 'german', lesson: 'noun-gender',
   },
   {
-    id: 'one-pattern-five-sentences', topic: 'Active practice', minutes: 4,
+    id: 'one-pattern-five-sentences', minutes: 4,
     title: 'One pattern, five sentences',
     summary: 'Practice a grammar rule by making a few deliberate changes to one sentence.',
     sections: [

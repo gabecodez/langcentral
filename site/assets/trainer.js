@@ -24,7 +24,7 @@ function advance() {
   answered = false
   tense.textContent = current?.tense ?? ''
   prompt.textContent = current?.prompt ?? 'No matching forms'
-  announcement.textContent = current ? current.tense + ' · ' + current.prompt : 'No matching forms'
+  announcement.textContent = current ? current.tense + '. ' + current.prompt : 'No matching forms'
   input.value = ''
   result.textContent = ''
   delete result.dataset.status

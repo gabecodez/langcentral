@@ -45,7 +45,7 @@ export function layout({ title, description, section, links, body, script }) {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="${e(description)}">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
-  <title>${e(title)} · LangCentral</title>
+  <title>${e(title)} – LangCentral</title>
   <link rel="icon" type="image/png" href="${links.asset('icon.png')}">
   <link rel="stylesheet" href="${links.asset('styles.css')}">
   ${script ? `<script type="module" src="${links.asset(script)}"></script>` : ''}
@@ -84,8 +84,8 @@ export function courseCards(courses, links, heading = 'h3') {
     <article class="course-card ${course.language}">
       <p class="course-native" lang="${course.language}">${e(course.native)}</p>
       <div>
-        <p class="overline">Beginner · ${course.lessons.length} lessons</p>
         <${heading}>${e(course.name)}</${heading}>
+        <p class="page-detail">${course.lessons.length} beginner lessons</p>
         <p>${e(course.summary)}</p>
       </div>
       <a class="text-link" href="${links.page(coursePath(course))}">View ${e(course.name)} course ${arrow}</a>
@@ -95,8 +95,8 @@ export function courseCards(courses, links, heading = 'h3') {
 export function guideCards(guides, links, heading = 'h3') {
   return `<div class="guide-grid">${guides.map(guide => `
     <article class="guide-card">
-      <p class="overline">${e(guide.topic)} · ${guide.minutes} min</p>
       <${heading}><a href="${links.page(guidePath(guide))}">${e(guide.title)}</a></${heading}>
+      <p class="page-detail">${guide.minutes} min read</p>
       <p>${e(guide.summary)}</p>
     </article>`).join('')}</div>`
 }
@@ -112,7 +112,7 @@ export function homePage(courses, guides, links) {
       </div>
     </div>
     <aside class="example-card" aria-label="German word order example">
-      <p class="overline">German · Word order</p>
+      <h2 class="example-title">German word order</h2>
       <p lang="de">Ich <strong>lerne</strong> heute.</p>
       <p lang="de">Heute <strong>lerne</strong> ich.</p>
       <p class="example-note">Move <i lang="de">heute</i> to the front. The verb stays in second position.</p>
@@ -171,8 +171,8 @@ export function coursePage(course, links) {
   const units = groupLessons(course)
   return `<header class="page-intro">
     <a class="back-link" href="${links.page('courses')}">← All courses</a>
-    <p class="overline">Beginner · ${course.lessons.length} lessons</p>
     <h1>${e(course.name)}</h1>
+    <p class="page-detail">${course.lessons.length} beginner lessons</p>
     <p class="lede">${e(course.summary)}</p>
     ${course.language === 'de' ? `<a class="text-link" href="${links.page(gamePath)}">Open the verb trainer ${arrow}</a>` : ''}
   </header>
@@ -198,8 +198,8 @@ export function lessonPage(course, lesson, index, links) {
   return `<article class="reading">
     <header class="page-intro">
       <a class="back-link" href="${links.page(coursePath(course))}">← ${e(course.name)} course</a>
-      <p class="overline">Lesson ${index + 1} of ${course.lessons.length}</p>
       <h1>${e(lesson.title)}</h1>
+      <p class="page-detail">Lesson ${index + 1} of ${course.lessons.length}</p>
       <p class="lede">${e(lesson.summary)}</p>
     </header>
     ${lesson.sections.map(part => `<section class="explanation">
@@ -239,8 +239,8 @@ export function guidePage(guide, course, links) {
   return `<article class="reading">
     <header class="page-intro">
       <a class="back-link" href="${links.page('blog')}">← All guides</a>
-      <p class="overline">${e(guide.topic)} · ${guide.minutes} min</p>
       <h1>${e(guide.title)}</h1>
+      <p class="page-detail">${guide.minutes} min read</p>
       <p class="lede">${e(guide.summary)}</p>
     </header>
     ${guide.sections.map(([title, text]) => `<section class="explanation">
@@ -259,7 +259,7 @@ export function trainerPage(formLabels, verbs, links) {
   <noscript><p>Enable JavaScript to use the verb trainer.</p></noscript>
   <section class="trainer" data-trainer hidden>
     <form class="exercise" data-trainer-form>
-      <p class="overline" data-tense></p>
+      <p class="page-detail" data-tense></p>
       <h2><label for="verb-answer" lang="de" data-prompt>Verb prompt</label></h2>
       <p class="visually-hidden" role="status" data-announcement></p>
       <input id="verb-answer" class="answer" name="answer" lang="de" required autocomplete="off" spellcheck="false" placeholder="Type the verb form">
