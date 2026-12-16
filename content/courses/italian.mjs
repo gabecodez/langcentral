@@ -1,7 +1,7 @@
 import { lesson, section, question } from './lesson.mjs'
 
 export const italian = {
-  id: 'italian', name: 'Italian', native: 'Italiano', language: 'it',
+  id: 'italian', name: 'Italian', native: 'Italiano', language: 'it', flag: 'it',
   summary: 'Start a conversation, describe what you see, and practice Italian for daily errands.',
   units: [
     ['Introduce yourself and build a sentence', 'introductions'],

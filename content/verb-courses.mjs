@@ -38,6 +38,18 @@ const conAvere = ([verb, present, participle]) => [verb, present, compound(itali
 const comIr = ([verb, present, past]) => [verb, present, past, compound(portugueseGo, verb)]
 const metHebben = ([verb, present, participle]) => [verb, present, compound(dutchHave, participle)]
 
+// The second stem supplies masculine-personal plurals for verbs such as mieć.
+function polishPast(stem, pluralStem = stem) {
+  return [
+    stem + 'łem/' + stem + 'łam',
+    stem + 'łeś/' + stem + 'łaś',
+    stem + 'ł/' + stem + 'ła/' + stem + 'ło',
+    pluralStem + 'liśmy/' + stem + 'łyśmy',
+    pluralStem + 'liście/' + stem + 'łyście',
+    pluralStem + 'li/' + stem + 'ły',
+  ].join('|')
+}
+
 export const verbCourses = {
   german: {
     language: 'de',
@@ -126,4 +138,33 @@ export const verbCourses = {
     ['gaan', 'ga|gaat|gaat|gaan|gaan', compound(dutchBe, 'gegaan')],
     ['komen', 'kom|komt|komt|komen|komen', compound(dutchBe, 'gekomen')],
   ]),
+  polish: profile('pl', 'ja|ty|on / ona / ono|my|wy|oni / one', {
+    present: 'Czas teraźniejszy', past: 'Czas przeszły',
+  }, 'ąćęłńóśźż', [
+    ['czytać', 'czytam|czytasz|czyta|czytamy|czytacie|czytają', polishPast('czyta')],
+    ['mieszkać', 'mieszkam|mieszkasz|mieszka|mieszkamy|mieszkacie|mieszkają', polishPast('mieszka')],
+    ['pracować', 'pracuję|pracujesz|pracuje|pracujemy|pracujecie|pracują', polishPast('pracowa')],
+    ['robić', 'robię|robisz|robi|robimy|robicie|robią', polishPast('robi')],
+    ['mówić', 'mówię|mówisz|mówi|mówimy|mówicie|mówią', polishPast('mówi')],
+    ['lubić', 'lubię|lubisz|lubi|lubimy|lubicie|lubią', polishPast('lubi')],
+    ['pisać', 'piszę|piszesz|pisze|piszemy|piszecie|piszą', polishPast('pisa')],
+    ['być', 'jestem|jesteś|jest|jesteśmy|jesteście|są', polishPast('by')],
+    ['mieć', 'mam|masz|ma|mamy|macie|mają', polishPast('mia', 'mie')],
+    ['jeść', 'jem|jesz|je|jemy|jecie|jedzą', 'jadłem/jadłam|jadłeś/jadłaś|jadł/jadła/jadło|jedliśmy/jadłyśmy|jedliście/jadłyście|jedli/jadły'],
+  ]),
+  // Swedish verbs use one form across subjects, represented by an empty label.
+  swedish: profile('sv', '', {
+    present: 'Presens', past: 'Preteritum', perfect: 'Perfekt',
+  }, 'åäö', [
+    ['prata', 'pratar', 'pratade', 'pratat'],
+    ['läsa', 'läser', 'läste', 'läst'],
+    ['skriva', 'skriver', 'skrev', 'skrivit'],
+    ['vara', 'är', 'var', 'varit'],
+    ['ha', 'har', 'hade', 'haft'],
+    ['gå', 'går', 'gick', 'gått'],
+    ['komma', 'kommer', 'kom', 'kommit'],
+    ['köpa', 'köper', 'köpte', 'köpt'],
+    ['jobba', 'jobbar', 'jobbade', 'jobbat'],
+    ['äta', 'äter', 'åt', 'ätit'],
+  ].map(([verb, present, past, supine]) => [verb, present, past, 'har ' + supine])),
 }

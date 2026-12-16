@@ -79,10 +79,18 @@ export function layout({ title, description, section, links, body, script }) {
 }
 
 const arrow = '<span aria-hidden="true">↗</span>'
+function languageFlag(course, links) {
+  return `<img class="language-flag" src="${e(links.asset('flags/' + course.flag + '.svg'))}" width="24" height="18" alt="">`
+}
+
+function courseLabel(course, links) {
+  return `<p class="course-native" lang="${e(course.language)}">${languageFlag(course, links)}<span>${e(course.native)}</span></p>`
+}
+
 export function courseCards(courses, links, heading = 'h3') {
   return `<div class="card-grid">${courses.map(course => `
     <article class="course-card ${course.language}">
-      <p class="course-native" lang="${course.language}">${e(course.native)}</p>
+      ${courseLabel(course, links)}
       <div>
         <${heading}>${e(course.name)}</${heading}>
         <p class="page-detail">${course.lessons.length} beginner lessons</p>
@@ -105,7 +113,7 @@ export function homePage(courses, guides, links) {
   return `<section class="hero">
     <div>
       <h1>Learn how languages work.</h1>
-      <p class="lede">Build a foundation in six languages with short lessons, everyday examples, and verb practice.</p>
+      <p class="lede">Build a foundation in eight languages with short lessons, everyday examples, and verb practice.</p>
       <div class="actions">
         <a class="button" href="${links.page('courses')}">Explore courses</a>
         <a class="button secondary" href="${links.page('practice')}">Practice verbs</a>
@@ -128,7 +136,8 @@ export function homePage(courses, guides, links) {
   </section>
   <section class="page-section">
     <h2>Study guides</h2>
-    ${guideCards(guides, links)}
+    ${guideCards(guides.slice(0, 3), links)}
+    <a class="text-link all-guides" href="${links.page('blog')}">Browse all study guides ${arrow}</a>
   </section>`
 }
 
@@ -174,7 +183,7 @@ export function coursePage(course, links) {
   const units = groupLessons(course)
   return `<header class="page-intro">
     <a class="back-link" href="${links.page('courses')}">← All courses</a>
-    <h1>${e(course.name)}</h1>
+    <h1 class="course-heading">${languageFlag(course, links)}<span>${e(course.name)}</span></h1>
     <p class="page-detail">${course.lessons.length} beginner lessons</p>
     <p class="lede">${e(course.summary)}</p>
     <a class="text-link" href="${links.page(gamePath(course))}">Open the verb trainer ${arrow}</a>
@@ -257,7 +266,7 @@ export function practicePage(courses, verbCourses, links) {
   return intro('Verb trainer', 'Pick a language and practice its most common verb forms.') +
     '<div class="card-grid">' + courses.map(course => `
       <article class="course-card ${e(course.language)}">
-        <p class="course-native" lang="${e(course.language)}">${e(course.native)}</p>
+        ${courseLabel(course, links)}
         <div><h2>${e(course.name)}</h2><p>${verbCourses[course.id].verbs.length} verbs across ${Object.keys(verbCourses[course.id].formLabels).length} forms</p></div>
         <a class="text-link" href="${links.page(gamePath(course))}">Practice ${e(course.name)} verbs ${arrow}</a>
       </article>`).join('') + '</div>'
@@ -266,8 +275,8 @@ export function practicePage(courses, verbCourses, links) {
 export function trainerPage(course, { formLabels, verbs, language, characters }, links) {
   return `<header class="page-intro">
     <a class="back-link" href="${links.page('practice')}">← All verb trainers</a>
-    <h1>${e(course.name)} verb trainer</h1>
-    <p class="lede">Type the verb form for the subject shown. Include all parts of a compound form.</p>
+    <h1 class="course-heading">${languageFlag(course, links)}<span>${e(course.name)} verb trainer</span></h1>
+    <p class="lede">Type the requested verb form. Include all parts of a compound form.</p>
     <a class="text-link" href="${links.page(coursePath(course))}">View the ${e(course.name)} course ${arrow}</a>
   </header>
   <noscript><p>Enable JavaScript to use the verb trainer.</p></noscript>

@@ -59,14 +59,17 @@ export function build({ output = dist, siteUrl = process.env.SITE_URL, redirectS
       : layout({ title, description, body: body(links), section, links, script }))
   }
 
-  page('', 'Learn how languages work', 'Free beginner courses, verb practice, and study guides for six languages.',
+  page('', 'Learn how languages work', 'Free beginner courses, verb practice, and study guides for eight languages.',
     links => homePage(courses, guides, links), undefined, 'globe.js')
-  const coursesDescription = 'Explore six beginner courses with short lessons and quick checks.'
+  const coursesDescription = 'Explore ' + courses.length + ' beginner courses with short lessons and quick checks.'
   page('courses', 'Courses', coursesDescription,
     links => intro('Courses', coursesDescription) + courseCards(courses, links, 'h2'), 'courses')
   const practiceDescription = 'Practice conjugating common verbs in every LangCentral course language.'
   page('practice', 'Verb trainer', practiceDescription, links => practicePage(courses, verbCourses, links), 'game')
+  const flags = new Set()
   for (const course of courses) {
+    if (!/^[a-z]{2}$/.test(course.flag ?? '')) throw new Error('Missing flag code for ' + course.id)
+    flags.add('flags/' + course.flag + '.svg')
     const trainer = verbCourses[course.id]
     if (trainer?.language !== course.language) throw new Error('Missing verb trainer for ' + course.id)
     page(gamePath(course), course.name + ' verb trainer', 'Practice conjugating common ' + course.name + ' verbs.',
@@ -104,7 +107,7 @@ export function build({ output = dist, siteUrl = process.env.SITE_URL, redirectS
     '<a class="button" href="' + errorLinks.page('courses') + '">Browse courses</a>' }))
 
   for (const asset of ['icon.png', 'langcentral-logo.svg', 'github-mark.svg', 'github-mark-LICENSE.txt', 'dm-sans.woff2',
-    'dm-sans-OFL.txt', 'styles.css', 'lesson.js', 'trainer.js', 'verb-logic.js', 'globe.js', 'globe-motion.js']) {
+    'dm-sans-OFL.txt', 'styles.css', 'lesson.js', 'trainer.js', 'verb-logic.js', 'globe.js', 'globe-motion.js', 'flags/LICENSE.txt', ...flags]) {
     const target = join(output, 'assets', asset)
     mkdirSync(dirname(target), { recursive: true })
     copyFileSync(new URL('./assets/' + asset, import.meta.url), target)

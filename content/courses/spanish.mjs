@@ -1,7 +1,7 @@
 import { lesson, section, question } from './lesson.mjs'
 
 export const spanish = {
-  id: 'spanish', name: 'Spanish', native: 'Español', language: 'es',
+  id: 'spanish', name: 'Spanish', native: 'Español', language: 'es', flag: 'es',
   summary: 'Introduce yourself, build everyday sentences, and practice making plans and finding your way.',
   units: [
     ['Meet someone and build a sentence', 'introductions'],

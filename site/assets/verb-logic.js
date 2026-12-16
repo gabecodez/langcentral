@@ -4,7 +4,7 @@ export function makeQuestions({ verbs, formLabels, subjectLabels }, { infinitive
       Object.entries(values).map(([subject, answer]) => ({
         id: [verb.infinitive, id, subject].join('|'),
         tense: formLabels[id],
-        prompt: subjectLabels[subject] + ' + ' + verb.infinitive,
+        prompt: subjectLabels[subject] === '' ? verb.infinitive : subjectLabels[subject] + ' + ' + verb.infinitive,
         answer,
       }))))
 }

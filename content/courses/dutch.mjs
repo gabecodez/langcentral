@@ -1,7 +1,7 @@
 import { practicalLesson as l } from './practical-lesson.mjs'
 
 export const dutch = {
-  id: 'dutch', name: 'Dutch', native: 'Nederlands', language: 'nl',
+  id: 'dutch', name: 'Dutch', native: 'Nederlands', language: 'nl', flag: 'nl',
   summary: 'Learn Dutch sentence order and build vocabulary for everyday conversations.',
   units: [
     ['Introductions and basic verbs', 'introductions'],

@@ -5,11 +5,13 @@ import { spanish } from './courses/spanish.mjs'
 import { italian } from './courses/italian.mjs'
 import { portuguese } from './courses/portuguese.mjs'
 import { dutch } from './courses/dutch.mjs'
+import { polish } from './courses/polish.mjs'
+import { swedish } from './courses/swedish.mjs'
 import { germanNext, frenchNext, spanishNext, italianNext } from './courses/next-lessons.mjs'
 
 const foundations = [
   {
-    id: 'german', name: 'German', native: 'Deutsch', language: 'de',
+    id: 'german', name: 'German', native: 'Deutsch', language: 'de', flag: 'de',
     summary: 'Build everyday sentences, use the three common cases, and learn to give reasons and talk about the past.',
     references: [
       ['German main clauses · Lingolia', 'https://deutsch.lingolia.com/en/grammar/sentence-structure/main-clauses'],
@@ -89,7 +91,7 @@ const foundations = [
     ],
   },
   {
-    id: 'french', name: 'French', native: 'Français', language: 'fr',
+    id: 'french', name: 'French', native: 'Français', language: 'fr', flag: 'fr',
     summary: 'Start a conversation, ask questions, talk about plans and past events, and order at a café.',
     references: [
       ['French verb forms · Tex’s French Grammar', 'https://www.laits.utexas.edu/tex/gr/v1.html'],
@@ -180,4 +182,6 @@ export const courses = [
     ['Locations, routines, and comparisons', 'prepositions-articles']] },
   portuguese,
   dutch,
+  polish,
+  swedish,
 ]

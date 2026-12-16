@@ -1,7 +1,7 @@
 import { practicalLesson as l } from './practical-lesson.mjs'
 
 export const portuguese = {
-  id: 'portuguese', name: 'Brazilian Portuguese', native: 'Português do Brasil', language: 'pt-BR',
+  id: 'portuguese', name: 'Brazilian Portuguese', native: 'Português do Brasil', language: 'pt-BR', flag: 'br',
   summary: 'Introduce yourself, make plans, and handle everyday conversations in Brazilian Portuguese.',
   units: [
     ['Introductions and descriptions', 'introductions'],

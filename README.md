@@ -2,7 +2,7 @@
 
 [Study on LangCentral](https://gabecodez.github.io/langcentral/).
 
-LangCentral is a free, self-hostable language-learning site. It includes 80 beginner lessons across German, French, Spanish, Italian, Brazilian Portuguese, and Dutch, three study guides, and [browser-based verb trainers](https://gabecodez.github.io/langcentral/practice/) for all six languages. Each lesson has bilingual examples and a short check.
+LangCentral is a free, self-hostable language-learning site. It includes 104 beginner lessons across German, French, Spanish, Italian, Brazilian Portuguese, Dutch, Polish, and Swedish, ten study guides, and [browser-based verb trainers](https://gabecodez.github.io/langcentral/practice/) for all eight languages. Each lesson has bilingual examples and a short check.
 
 ## Run locally
 
@@ -39,4 +39,4 @@ The [original wordmark artwork](https://web.archive.org/web/20250124090039id_/ht
 
 ## Licenses
 
-The source code is available under the [MIT License](LICENSE). The original lessons, guides, and verb data are available under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), attributed to LangCentral contributors. DM Sans is distributed under the [SIL Open Font License](site/assets/dm-sans-OFL.txt), and the GitHub mark comes from [Primer Octicons](site/assets/github-mark-LICENSE.txt). Linked external references retain their own terms.
+The source code is available under the [MIT License](LICENSE). The original lessons, guides, and verb data are available under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), attributed to LangCentral contributors. DM Sans is distributed under the [SIL Open Font License](site/assets/dm-sans-OFL.txt), and the GitHub mark comes from [Primer Octicons](site/assets/github-mark-LICENSE.txt). Country flags come from [flag-icons v7.3.2](https://github.com/lipis/flag-icons/tree/v7.3.2) under its [MIT license](site/assets/flags/LICENSE.txt). Linked external references retain their own terms.

@@ -1,4 +1,7 @@
+import { practiceGuides } from './guides-practice.mjs'
+
 export const guides = [
+  ...practiceGuides,
   {
     id: 'recall-before-you-reread', minutes: 4,
     title: 'Recall before you reread',

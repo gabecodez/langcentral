@@ -95,7 +95,12 @@ button:disabled { opacity: .6; cursor: default; }
 .course-card .text-link { justify-self: start; }
 .course-card:focus-within, .guide-card:focus-within { border-color: var(--brand-lavender); }
 .course-card h3, .course-card h2 { margin-bottom: .35rem; }
-.course-native { font-size: 1.05rem; font-weight: 700; color: var(--brand-blue); background: var(--lavender); width: fit-content; padding: .38rem .66rem; border-radius: .25rem; }
+.course-native { display: inline-flex; align-items: center; gap: .48rem; font-size: 1.05rem; font-weight: 700; color: var(--brand-blue); background: var(--lavender); width: fit-content; padding: .38rem .66rem; border-radius: .25rem; }
+.language-flag { display: block; flex: none; border-radius: .14rem; outline: 1px solid rgb(24 35 58 / .14); }
+.course-heading { display: flex; align-items: center; gap: .3em; }
+.course-heading > span { min-width: 0; }
+.course-heading .language-flag { width: clamp(1.6rem, 3.3vw, 2.65rem); height: auto; }
+.all-guides { display: inline-block; margin-top: .85rem; }
 .fr .course-native { background: #e1e7f5; color: #263b70; }
 .es .course-native { background: #fae9c9; color: #643b10; }
 .it .course-native { background: #dceadf; color: #234b3d; }

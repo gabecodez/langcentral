@@ -9,6 +9,7 @@ import { makeGlobe, scatterGlobe, stepGlobe } from '../site/assets/globe-motion.
 import { isAnswer, makeQuestions, nextQuestion } from '../site/assets/verb-logic.js'
 import { escape, groupLessons } from '../site/templates.mjs'
 import { courses } from '../content/courses.mjs'
+import { guides } from '../content/guides.mjs'
 
 test('publishes only linked static assets, including under a project subpath', () => {
   const output = mkdtempSync(join(tmpdir(), 'langcentral-site-test-'))
@@ -19,21 +20,24 @@ test('publishes only linked static assets, including under a project subpath', (
     const files = readdirSync(output, { recursive: true, withFileTypes: true })
       .filter(entry => entry.isFile()).map(entry => join(entry.parentPath, entry.name))
     const lessonCount = courses.reduce((count, course) => count + course.lessons.length, 0)
-    assert.ok(lessonCount >= 80)
-    assert.equal(routes.length, 9 + courses.length * 2 + lessonCount)
+    assert.ok(lessonCount >= 104)
+    assert.ok(guides.length >= 10)
+    assert.equal(routes.length, 6 + guides.length + courses.length * 2 + lessonCount)
     assert.ok(routes.includes('practice'))
-    for (const { id, language } of courses) {
+    for (const { id, language, flag } of courses) {
       assert.ok(routes.includes('courses/' + id + '/introductions'))
       const route = 'courses/' + id + '/verb-game'
       assert.ok(routes.includes(route))
       const trainer = readFileSync(join(output, route, 'index.html'), 'utf8')
       assert.ok(trainer.includes('data-course="' + id + '"'))
       assert.ok(trainer.includes('name="answer" lang="' + language + '"'))
+      assert.ok(trainer.includes('assets/flags/' + flag + '.svg'))
+      assert.ok(existsSync(join(output, 'assets/flags', flag + '.svg')))
     }
     assert.equal(files.filter(file => file.endsWith('.html')).length, routes.length + 1)
-    assert.equal(files.length, routes.length + 17)
+    assert.equal(files.length, routes.length + 18 + new Set(courses.map(course => course.flag)).size)
     for (const asset of ['icon.png', 'langcentral-logo.svg', 'github-mark.svg', 'github-mark-LICENSE.txt', 'dm-sans.woff2',
-      'dm-sans-OFL.txt', 'styles.css', 'trainer.js', 'verb-logic.js', 'lesson.js', 'verbs.js', 'globe.js', 'globe-motion.js']) {
+      'dm-sans-OFL.txt', 'styles.css', 'trainer.js', 'verb-logic.js', 'lesson.js', 'verbs.js', 'globe.js', 'globe-motion.js', 'flags/LICENSE.txt']) {
       assert.ok(existsSync(join(output, 'assets', asset)), asset)
     }
     for (const route of [...routes, 'invalid/deep']) {
@@ -59,7 +63,10 @@ test('publishes only linked static assets, including under a project subpath', (
       }
     }
     const home = readFileSync(join(output, 'index.html'), 'utf8')
+    const blog = readFileSync(join(output, 'blog/index.html'), 'utf8')
+    assert.equal((blog.match(/class="guide-card"/g) ?? []).length, guides.length)
     assert.match(home, /<figure[^>]+data-globe>/)
+    assert.match(home, /Browse all study guides/)
     assert.match(home, /<button[^>]+data-globe-toggle/)
     assert.match(home, /<script type="module" src="assets\/globe\.js">/)
     const selfHost = readFileSync(join(output, 'self-host/index.html'), 'utf8')
@@ -144,7 +151,13 @@ test('every course has a filterable trainer with appropriate forms and language'
     ['italian', 'andare', 'past', '1', 'sono andata'],
     ['portuguese', 'ter', 'present', '5', 'têm'],
     ['dutch', 'gaan', 'past', '1', 'ben gegaan'],
+    ['polish', 'mieć', 'past', '4', 'mieliśmy'],
+    ['polish', 'mieć', 'past', '4', 'miałyśmy'],
+    ['swedish', 'äta', 'perfect', '1', 'har ätit'],
   ]
+  const [swedish] = makeQuestions(verbCourses.swedish, { infinitive: 'gå', form: 'present' })
+  assert.equal(swedish.prompt, 'gå')
+  assert.equal(swedish.answer, 'går')
   for (const [course, infinitive, form, subject, answer] of examples) {
     const profile = verbCourses[course]
     const prompt = makeQuestions(profile, { infinitive, form }).find(item => item.id.endsWith('|' + subject))
