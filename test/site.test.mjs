@@ -6,7 +6,7 @@ import { test } from 'node:test'
 import { build } from '../site/build.mjs'
 import { verbs } from '../content/german-verbs.mjs'
 import { isAnswer, makeQuestions, nextQuestion } from '../site/assets/verb-logic.js'
-import { escape } from '../site/templates.mjs'
+import { escape, groupLessons } from '../site/templates.mjs'
 import { courses } from '../content/courses.mjs'
 
 test('publishes only linked static assets, including under a project subpath', () => {
@@ -17,10 +17,15 @@ test('publishes only linked static assets, including under a project subpath', (
     const routes = build({ output, siteUrl: origin + base })
     const files = readdirSync(output, { recursive: true, withFileTypes: true })
       .filter(entry => entry.isFile()).map(entry => join(entry.parentPath, entry.name))
-    assert.equal(routes.length, 21)
+    const lessonCount = courses.reduce((count, course) => count + course.lessons.length, 0)
+    assert.ok(lessonCount >= 40)
+    assert.equal(routes.length, 8 + courses.length + lessonCount)
+    for (const id of ['german', 'french', 'spanish', 'italian']) {
+      assert.ok(routes.includes('courses/' + id + '/introductions'))
+    }
     assert.equal(files.filter(file => file.endsWith('.html')).length, routes.length + 1)
-    assert.equal(files.length, routes.length + 10)
-    for (const asset of ['icon.png', 'styles.css', 'trainer.js', 'verb-logic.js', 'lesson.js', 'verbs.js']) {
+    assert.equal(files.length, routes.length + 11)
+    for (const asset of ['icon.png', 'langcentral-logo.svg', 'styles.css', 'trainer.js', 'verb-logic.js', 'lesson.js', 'verbs.js']) {
       assert.ok(existsSync(join(output, 'assets', asset)), asset)
     }
     for (const route of [...routes, 'invalid/deep']) {
@@ -28,6 +33,7 @@ test('publishes only linked static assets, including under a project subpath', (
       const file = is404 ? join(output, '404.html') : join(output, route, 'index.html')
       const page = readFileSync(file, 'utf8')
       assert.ok(page.includes('<meta http-equiv="Content-Security-Policy"'))
+      assert.equal((page.match(/<img[^>]+langcentral-logo\.svg/g) ?? []).length, 2)
       assert.doesNotMatch(page, /\son[a-z]+=|<script(?![^>]*\ssrc=)|googletagmanager|<\?php/i)
       for (const [, link] of page.matchAll(/(?:href|src)="([^"]+)"/g)) {
         if (link.startsWith('#') || link.startsWith('https://')) continue
@@ -47,9 +53,28 @@ test('publishes only linked static assets, including under a project subpath', (
   }
 })
 
+test('redirect builds preserve known course and lesson paths', () => {
+  const output = mkdtempSync(join(tmpdir(), 'langcentral-redirect-test-'))
+  try {
+    const siteUrl = 'https://example.test/old/'
+    const redirectSiteUrl = 'https://example.test/langcentral/'
+    build({ output, siteUrl, redirectSiteUrl })
+    const lesson = readFileSync(join(output, 'courses/french/introductions/index.html'), 'utf8')
+    assert.ok(lesson.includes('content="0; url=' + redirectSiteUrl + 'courses/french/introductions/"'))
+    assert.ok(readFileSync(join(output, '404.html'), 'utf8').includes('href="' + redirectSiteUrl + '"'))
+    assert.ok(!existsSync(join(output, 'assets')))
+    assert.throws(() => build({ output, siteUrl, redirectSiteUrl: siteUrl }), /distinct/)
+  } finally {
+    rmSync(output, { recursive: true, force: true })
+  }
+})
+
 test('lesson check indexes and escaping stay valid', () => {
   assert.equal(escape('<tag attr="x"> &'), '&lt;tag attr=&quot;x&quot;&gt; &amp;')
   for (const course of courses) {
+    assert.ok(course.lessons.length >= 10)
+    assert.deepEqual(groupLessons(course).flatMap(unit => unit.lessons), course.lessons)
+    assert.equal(new Set(course.lessons.map(lesson => lesson.id)).size, course.lessons.length)
     for (const { check } of course.lessons) {
       assert.equal(new Set(check.choices).size, check.choices.length)
       assert.ok(check.choices[check.answer])

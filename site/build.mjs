@@ -23,8 +23,26 @@ function canonical(siteUrl) {
   return url
 }
 
-export function build({ output = dist, siteUrl = process.env.SITE_URL } = {}) {
+function movedPage(destination) {
+  const url = escape(destination)
+  return `<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="canonical" href="${url}">
+<meta http-equiv="refresh" content="0; url=${url}">
+<title>LangCentral has moved</title>
+<p>LangCentral has moved. <a href="${url}">Continue to LangCentral</a>.</p>
+</html>
+`
+}
+
+export function build({ output = dist, siteUrl = process.env.SITE_URL, redirectSiteUrl = process.env.REDIRECT_SITE_URL } = {}) {
   const site = canonical(siteUrl)
+  const redirect = canonical(redirectSiteUrl)
+  if (redirect && (!site || site.href === redirect.href)) {
+    throw new Error('Redirect builds require distinct SITE_URL and REDIRECT_SITE_URL values.')
+  }
   const paths = new Set()
   function write(path, content) {
     if (paths.has(path)) throw new Error('Duplicate output path: ' + path)
@@ -38,12 +56,13 @@ export function build({ output = dist, siteUrl = process.env.SITE_URL } = {}) {
     if (route && !/^[a-z0-9-]+(?:\/[a-z0-9-]+)*$/.test(route)) throw new Error('Invalid page route: ' + route)
     const links = linksFrom(route)
     pages.push(route)
-    write(join(route, 'index.html'), layout({ title, description, body: body(links), section, links, script }))
+    write(join(route, 'index.html'), redirect ? movedPage(new URL(route ? route + '/' : '', redirect))
+      : layout({ title, description, body: body(links), section, links, script }))
   }
 
-  page('', 'Learn how languages work', 'Free beginner German and French lessons, a German verb trainer, and study guides.',
+  page('', 'Learn how languages work', 'Free beginner German, French, Spanish, and Italian lessons, a German verb trainer, and study guides.',
     links => homePage(courses, guides, links))
-  const coursesDescription = 'Build a foundation in German or French with short lessons and quick checks.'
+  const coursesDescription = 'Explore four beginner courses, each with ten short lessons and quick checks.'
   page('courses', 'Courses', coursesDescription,
     links => intro('Courses', coursesDescription) + courseCards(courses, links, 'h2'), 'courses')
   for (const course of courses) {
@@ -68,6 +87,11 @@ export function build({ output = dist, siteUrl = process.env.SITE_URL } = {}) {
   const privacy = 'LangCentral’s exercises run in your browser. The site code sets no cookies and sends no answers or scores to a server. Your trainer score resets when you reload the page.'
   page('privacy', 'Privacy', privacy, () => intro('Privacy', privacy) +
     '<p class="reading">The hosting provider may log requests for security and operations. External reference links are governed by their own sites.</p>')
+  if (redirect) {
+    write('404.html', movedPage(redirect))
+    write('.nojekyll', '')
+    return pages
+  }
   const base = site?.pathname ?? '/'
   const errorLinks = { page: path => base + (path ? path + '/' : ''), asset: path => base + 'assets/' + path }
   const title = 'Page not found'
@@ -75,7 +99,7 @@ export function build({ output = dist, siteUrl = process.env.SITE_URL } = {}) {
   write('404.html', layout({ title, description, links: errorLinks, body: intro(title, description) +
     '<a class="button" href="' + errorLinks.page('courses') + '">Browse courses</a>' }))
 
-  for (const asset of ['icon.png', 'styles.css', 'lesson.js', 'trainer.js', 'verb-logic.js']) {
+  for (const asset of ['icon.png', 'langcentral-logo.svg', 'styles.css', 'lesson.js', 'trainer.js', 'verb-logic.js']) {
     const target = join(output, 'assets', asset)
     mkdirSync(dirname(target), { recursive: true })
     copyFileSync(new URL('./assets/' + asset, import.meta.url), target)
@@ -93,6 +117,7 @@ export function build({ output = dist, siteUrl = process.env.SITE_URL } = {}) {
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   canonical(process.env.SITE_URL)
+  canonical(process.env.REDIRECT_SITE_URL)
   rmSync(dist, { recursive: true, force: true })
   const pages = build()
   console.log('Built ' + pages.length + ' routes into dist/.')

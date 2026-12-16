@@ -1,16 +1,19 @@
-const section = (title, text, examples) => ({ title, text, examples })
-const lesson = (id, title, summary, sections, check) => ({ id, title, summary, sections, check })
-const question = (prompt, choices, answer, explanation) => ({ prompt, choices, answer, explanation })
+import { lesson, question, section } from './courses/lesson.mjs'
+import { continued as germanLessons } from './courses/german-continued.mjs'
+import { continued as frenchLessons } from './courses/french-continued.mjs'
+import { spanish } from './courses/spanish.mjs'
+import { italian } from './courses/italian.mjs'
 
-export const courses = [
+const foundations = [
   {
     id: 'german', name: 'German', native: 'Deutsch', language: 'de',
-    summary: 'Introduce yourself, build sentences, and see what changes when a noun becomes the object.',
+    summary: 'Build everyday sentences, use the three common cases, and learn to give reasons and talk about the past.',
     references: [
       ['German main clauses · Lingolia', 'https://deutsch.lingolia.com/en/grammar/sentence-structure/main-clauses'],
       ['German questions · Lingolia', 'https://deutsch.lingolia.com/en/grammar/sentence-structure/questions'],
       ['German articles · Lingolia', 'https://deutsch.lingolia.com/en/grammar/nouns-and-articles/articles-noun-markers'],
       ['Separable verbs · Lingolia', 'https://deutsch.lingolia.com/en/grammar/verbs/separable-verbs'],
+      ['German tenses · Lingolia', 'https://deutsch.lingolia.com/en/grammar/tenses'],
     ],
     lessons: [
       lesson('introductions', 'Greetings and introductions', 'Say hello, give your name, and choose between du and Sie.', [
@@ -84,11 +87,12 @@ export const courses = [
   },
   {
     id: 'french', name: 'French', native: 'Français', language: 'fr',
-    summary: 'Start a conversation, choose articles, and build questions and negatives.',
+    summary: 'Start a conversation, ask questions, talk about plans and past events, and order at a café.',
     references: [
       ['French verb forms · Tex’s French Grammar', 'https://www.laits.utexas.edu/tex/gr/v1.html'],
       ['French indefinite articles · Tex’s French Grammar', 'https://www.laits.utexas.edu/tex/gr/det4.html'],
       ['French questions · Tex’s French Grammar', 'https://www.laits.utexas.edu/tex/gr/int1.html'],
+      ['Passé composé · Tex’s French Grammar', 'https://www.laits.utexas.edu/tex/gr/tap3.html'],
     ],
     lessons: [
       lesson('introductions', 'Greetings and introductions', 'Introduce yourself and ask someone their name.', [
@@ -150,4 +154,21 @@ export const courses = [
         ['Elle n’habite pas ici.', 'Elle habite ne pas ici.', 'Elle n’habite ici.'], 0, 'N’ goes before habite and pas goes immediately after it.')),
     ],
   },
+]
+
+const [german, french] = foundations
+
+export const courses = [
+  { ...german, lessons: [...german.lessons, ...germanLessons], units: [
+    ['Introductions and sentence basics', 'introductions'],
+    ['Cases, word order, and modal verbs', 'accusative'],
+    ['Past events and reasons', 'perfect-tense'],
+  ] },
+  { ...french, lessons: [...french.lessons, ...frenchLessons], units: [
+    ['Introductions and everyday words', 'introductions'],
+    ['Questions, verbs, and descriptions', 'questions'],
+    ['Plans, past events, and cafés', 'near-future'],
+  ] },
+  spanish,
+  italian,
 ]

@@ -35,18 +35,21 @@ export function layout({ title, description, section, links, body, script }) {
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="wrap header-inner">
-      <a class="wordmark" href="${links.page('')}"><span class="brand-mark" aria-hidden="true">Lc</span>LangCentral</a>
+      <div class="site-brand">
+        <a class="wordmark" href="${links.page('')}" aria-label="LangCentral home"><img src="${links.asset('langcentral-logo.svg')}" width="128" height="52" alt="LangCentral"></a>
+        <span class="site-tagline">Your Language Learning Hub</span>
+      </div>
       <nav aria-label="Main navigation">
         ${nav('courses', 'courses', 'Courses')}
         ${nav('game', gamePath, 'Verb trainer')}
-        ${nav('blog', 'blog', 'Guides')}
+        ${nav('blog', 'blog', 'Blog')}
       </nav>
     </div>
   </header>
   <main id="main" class="wrap">${body}</main>
   <footer class="site-footer">
     <div class="wrap footer-inner">
-      <strong>LangCentral</strong>
+      <a class="wordmark footer-brand" href="${links.page('')}" aria-label="LangCentral home"><img src="${links.asset('langcentral-logo.svg')}" width="96" height="39" alt="LangCentral"></a>
       <span><a href="${links.page('privacy')}">Privacy</a> <a href="https://creativecommons.org/licenses/by/4.0/">Content license</a></span>
     </div>
   </footer>
@@ -82,7 +85,7 @@ export function homePage(courses, guides, links) {
   return `<section class="hero">
     <div>
       <h1>Learn how languages work.</h1>
-      <p class="lede">Short German and French lessons with examples you can read, change, and practice.</p>
+      <p class="lede">Short lessons in German, French, Spanish, and Italian with examples you can read, change, and practice.</p>
       <div class="actions">
         <a class="button" href="${links.page('courses')}">Explore courses</a>
         <a class="button secondary" href="${links.page(gamePath)}">Practice German verbs</a>
@@ -110,7 +113,18 @@ export function intro(title, text) {
   return `<header class="page-intro"><h1>${e(title)}</h1><p class="lede">${e(text)}</p></header>`
 }
 
+export function groupLessons(course) {
+  const starts = course.units.map(([, firstLesson]) => course.lessons.findIndex(lesson => lesson.id === firstLesson))
+  if (starts[0] !== 0 || starts.some((start, i) => i > 0 && start <= starts[i - 1])) {
+    throw new Error('Course units must start at existing lessons in order: ' + course.id)
+  }
+  return course.units.map(([title], i) => ({
+    title, start: starts[i] + 1, lessons: course.lessons.slice(starts[i], starts[i + 1]),
+  }))
+}
+
 export function coursePage(course, links) {
+  const units = groupLessons(course)
   return `<header class="page-intro">
     <a class="back-link" href="${links.page('courses')}">← All courses</a>
     <p class="overline">Beginner · ${course.lessons.length} lessons</p>
@@ -120,9 +134,12 @@ export function coursePage(course, links) {
   </header>
   <section class="page-section">
     <h2>Lessons</h2>
-    <ol class="lesson-list">${course.lessons.map(lesson => `
-      <li><div><h3><a href="${links.page(lessonPath(course, lesson))}">${e(lesson.title)}</a></h3>
-      <p>${e(lesson.summary)}</p></div></li>`).join('')}</ol>
+    ${units.map(unit => `<section class="course-unit">
+      <h3>${e(unit.title)}</h3>
+      <ol class="lesson-list" start="${unit.start}">${unit.lessons.map(lesson => `
+        <li><div><h4><a href="${links.page(lessonPath(course, lesson))}">${e(lesson.title)}</a></h4>
+        <p>${e(lesson.summary)}</p></div></li>`).join('')}</ol>
+    </section>`).join('')}
   </section>
   <section class="page-section references">
     <h2>Further reading</h2>
@@ -148,6 +165,7 @@ export function lessonPage(course, lesson, index, links) {
         <dt lang="${course.language}">${e(phrase)}</dt><dd>${e(meaning)}</dd>
       </div>`).join('')}</dl>
     </section>`).join('')}
+    ${lesson.practice ? `<section class="lesson-practice"><h2>Try it</h2><p>${e(lesson.practice)}</p></section>` : ''}
     <section class="exercise">
       <h2>Quick check</h2>
       <form data-lesson-check data-answer="${check.answer}" hidden>
