@@ -1,0 +1,228 @@
+import { posix } from 'node:path'
+
+export const coursePath = course => 'courses/' + course.id
+export const lessonPath = (course, lesson) => coursePath(course) + '/' + lesson.id
+export const guidePath = guide => 'blog/' + guide.id
+export const gamePath = 'courses/german/verb-game'
+
+const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }
+export const escape = value => String(value).replace(/[&<>"']/g, character => entities[character])
+const e = escape
+
+export function linksFrom(route) {
+  const from = route || '.'
+  return {
+    page: path => (posix.relative(from, path || '.') || '.') + '/',
+    asset: path => posix.relative(from, 'assets/' + path),
+  }
+}
+
+export function layout({ title, description, section, links, body, script }) {
+  const nav = (name, path, label) => `<a href="${links.page(path)}"${section === name ? ' aria-current="page"' : ''}>${label}</a>`
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="${e(description)}">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>${e(title)} · LangCentral</title>
+  <link rel="icon" type="image/png" href="${links.asset('icon.png')}">
+  <link rel="stylesheet" href="${links.asset('styles.css')}">
+  ${script ? `<script type="module" src="${links.asset(script)}"></script>` : ''}
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="wordmark" href="${links.page('')}"><span class="brand-mark" aria-hidden="true">Lc</span>LangCentral</a>
+      <nav aria-label="Main navigation">
+        ${nav('courses', 'courses', 'Courses')}
+        ${nav('game', gamePath, 'Verb trainer')}
+        ${nav('blog', 'blog', 'Guides')}
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="wrap">${body}</main>
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <strong>LangCentral</strong>
+      <span><a href="${links.page('privacy')}">Privacy</a> <a href="https://creativecommons.org/licenses/by/4.0/">Content license</a></span>
+    </div>
+  </footer>
+</body>
+</html>
+`
+}
+
+const arrow = '<span aria-hidden="true">↗</span>'
+export function courseCards(courses, links, heading = 'h3') {
+  return `<div class="card-grid">${courses.map(course => `
+    <article class="course-card ${course.language}">
+      <p class="course-native" lang="${course.language}">${e(course.native)}</p>
+      <div>
+        <p class="overline">Beginner · ${course.lessons.length} lessons</p>
+        <${heading}>${e(course.name)}</${heading}>
+        <p>${e(course.summary)}</p>
+      </div>
+      <a class="text-link" href="${links.page(coursePath(course))}">View ${e(course.name)} course ${arrow}</a>
+    </article>`).join('')}</div>`
+}
+
+export function guideCards(guides, links, heading = 'h3') {
+  return `<div class="guide-grid">${guides.map(guide => `
+    <article class="guide-card">
+      <p class="overline">${e(guide.topic)} · ${guide.minutes} min</p>
+      <${heading}><a href="${links.page(guidePath(guide))}">${e(guide.title)}</a></${heading}>
+      <p>${e(guide.summary)}</p>
+    </article>`).join('')}</div>`
+}
+
+export function homePage(courses, guides, links) {
+  return `<section class="hero">
+    <div>
+      <h1>Learn how languages work.</h1>
+      <p class="lede">Short German and French lessons with examples you can read, change, and practice.</p>
+      <div class="actions">
+        <a class="button" href="${links.page('courses')}">Explore courses</a>
+        <a class="button secondary" href="${links.page(gamePath)}">Practice German verbs</a>
+      </div>
+    </div>
+    <aside class="example-card" aria-label="German word order example">
+      <p class="overline">German · Word order</p>
+      <p lang="de">Ich <strong>lerne</strong> heute.</p>
+      <p lang="de">Heute <strong>lerne</strong> ich.</p>
+      <p class="example-note">Move <i lang="de">heute</i> to the front. The verb stays in second position.</p>
+      <a href="${links.page('courses/german/word-order')}" class="text-link">Read the lesson ${arrow}</a>
+    </aside>
+  </section>
+  <section class="page-section">
+    <h2>Courses</h2>
+    ${courseCards(courses, links)}
+  </section>
+  <section class="page-section">
+    <h2>Study guides</h2>
+    ${guideCards(guides, links)}
+  </section>`
+}
+
+export function intro(title, text) {
+  return `<header class="page-intro"><h1>${e(title)}</h1><p class="lede">${e(text)}</p></header>`
+}
+
+export function coursePage(course, links) {
+  return `<header class="page-intro">
+    <a class="back-link" href="${links.page('courses')}">← All courses</a>
+    <p class="overline">Beginner · ${course.lessons.length} lessons</p>
+    <h1>${e(course.name)}</h1>
+    <p class="lede">${e(course.summary)}</p>
+    ${course.language === 'de' ? `<a class="text-link" href="${links.page(gamePath)}">Open the verb trainer ${arrow}</a>` : ''}
+  </header>
+  <section class="page-section">
+    <h2>Lessons</h2>
+    <ol class="lesson-list">${course.lessons.map(lesson => `
+      <li><div><h3><a href="${links.page(lessonPath(course, lesson))}">${e(lesson.title)}</a></h3>
+      <p>${e(lesson.summary)}</p></div></li>`).join('')}</ol>
+  </section>
+  <section class="page-section references">
+    <h2>Further reading</h2>
+    <ul>${course.references.map(([name, url]) => `<li><a href="${e(url)}">${e(name)}</a></li>`).join('')}</ul>
+  </section>`
+}
+
+export function lessonPage(course, lesson, index, links) {
+  const previous = course.lessons[index - 1]
+  const next = course.lessons[index + 1]
+  const check = lesson.check
+  return `<article class="reading">
+    <header class="page-intro">
+      <a class="back-link" href="${links.page(coursePath(course))}">← ${e(course.name)} course</a>
+      <p class="overline">Lesson ${index + 1} of ${course.lessons.length}</p>
+      <h1>${e(lesson.title)}</h1>
+      <p class="lede">${e(lesson.summary)}</p>
+    </header>
+    ${lesson.sections.map(part => `<section class="explanation">
+      <h2>${e(part.title)}</h2>
+      <p>${e(part.text)}</p>
+      <dl class="examples">${part.examples.map(([phrase, meaning]) => `<div>
+        <dt lang="${course.language}">${e(phrase)}</dt><dd>${e(meaning)}</dd>
+      </div>`).join('')}</dl>
+    </section>`).join('')}
+    <section class="exercise">
+      <h2>Quick check</h2>
+      <form data-lesson-check data-answer="${check.answer}" hidden>
+        <fieldset>
+          <legend>${e(check.prompt)}</legend>
+          ${check.choices.map((choice, i) => `<label class="choice"><input type="radio" name="answer" value="${i}" required> ${e(choice)}</label>`).join('')}
+        </fieldset>
+        <button class="button" type="submit">Check answer</button>
+        <p class="feedback" data-result role="status"></p>
+      </form>
+      <noscript><p>${e(check.prompt)}</p></noscript>
+      <details data-explanation>
+        <summary>Show answer and explanation</summary>
+        <p><strong>${e(check.choices[check.answer])}</strong></p>
+        <p>${e(check.explanation)}</p>
+      </details>
+    </section>
+    <nav class="lesson-nav" aria-label="Lesson navigation">
+      ${previous ? `<a href="${links.page(lessonPath(course, previous))}">← ${e(previous.title)}</a>` : '<span></span>'}
+      ${next ? `<a href="${links.page(lessonPath(course, next))}">${e(next.title)} →</a>`
+        : `<a href="${links.page(coursePath(course))}">Return to course →</a>`}
+    </nav>
+  </article>`
+}
+
+export function guidePage(guide, course, links) {
+  return `<article class="reading">
+    <header class="page-intro">
+      <a class="back-link" href="${links.page('blog')}">← All guides</a>
+      <p class="overline">${e(guide.topic)} · ${guide.minutes} min</p>
+      <h1>${e(guide.title)}</h1>
+      <p class="lede">${e(guide.summary)}</p>
+    </header>
+    ${guide.sections.map(([title, text]) => `<section class="explanation">
+      <h2>${e(title)}</h2><p>${e(text)}</p>
+    </section>`).join('')}
+    <a class="text-link" href="${links.page(coursePath(course) + '/' + guide.lesson)}">Practice with a lesson ${arrow}</a>
+  </article>`
+}
+
+export function trainerPage(formLabels, verbs, links) {
+  return `<header class="page-intro">
+    <a class="back-link" href="${links.page('courses/german')}">← German course</a>
+    <h1>German verb trainer</h1>
+    <p class="lede">Choose what to practice, then type the full verb form for the prompt.</p>
+  </header>
+  <noscript><p>Enable JavaScript to use the verb trainer.</p></noscript>
+  <section class="trainer" data-trainer hidden>
+    <form class="exercise" data-trainer-form>
+      <p class="overline" data-tense></p>
+      <h2><label for="verb-answer" lang="de" data-prompt>Verb prompt</label></h2>
+      <p class="visually-hidden" role="status" data-announcement></p>
+      <input id="verb-answer" class="answer" name="answer" lang="de" required autocomplete="off" spellcheck="false" placeholder="Type the verb form">
+      <div class="characters" aria-label="German characters">
+        ${['ä', 'ö', 'ü', 'ß'].map(char => `<button type="button" data-char="${char}" lang="de">${char}</button>`).join('')}
+      </div>
+      <div class="actions">
+        <button class="button" type="submit">Check answer</button>
+        <button type="button" class="button secondary" data-next>Next question</button>
+      </div>
+      <p class="feedback" role="status" data-result></p>
+    </form>
+    <aside class="trainer-settings">
+      <h2>Practice settings</h2>
+      <label for="verb-filter">Verb</label>
+      <select id="verb-filter" data-verb>
+        <option value="">All verbs</option>
+        ${verbs.map(verb => `<option value="${e(verb.infinitive)}" lang="de">${e(verb.infinitive)}</option>`).join('')}
+      </select>
+      <label for="tense-filter">Verb form</label>
+      <select id="tense-filter" data-form>
+        <option value="">All forms</option>
+        ${Object.entries(formLabels).map(([id, label]) => `<option value="${e(id)}"${id === 'präsens' ? ' selected' : ''} lang="de">${e(label)}</option>`).join('')}
+      </select>
+      <p data-score>0 correct out of 0 answered</p>
+    </aside>
+  </section>`
+}

@@ -1,0 +1,99 @@
+import { copyFileSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { dirname, join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { courses } from '../content/courses.mjs'
+import { guides } from '../content/guides.mjs'
+import { verbs } from '../content/german-verbs.mjs'
+import { formLabels } from './assets/verb-logic.js'
+import {
+  courseCards, coursePage, coursePath, escape, gamePath, guideCards, guidePage, guidePath,
+  homePage, intro, layout, lessonPage, lessonPath, linksFrom, trainerPage,
+} from './templates.mjs'
+
+export const dist = fileURLToPath(new URL('../dist', import.meta.url))
+
+function canonical(siteUrl) {
+  if (!siteUrl) return null
+  const url = new URL(siteUrl)
+  if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password || url.search ||
+      url.hash || !/^\/(?:[a-z0-9._~-]+\/?)*$/i.test(url.pathname) || url.pathname.startsWith('//')) {
+    throw new Error('SITE_URL must be an HTTP(S) site URL with a simple path and no credentials, query, or fragment.')
+  }
+  if (!url.pathname.endsWith('/')) url.pathname += '/'
+  return url
+}
+
+export function build({ output = dist, siteUrl = process.env.SITE_URL } = {}) {
+  const site = canonical(siteUrl)
+  const paths = new Set()
+  function write(path, content) {
+    if (paths.has(path)) throw new Error('Duplicate output path: ' + path)
+    paths.add(path)
+    const file = join(output, path)
+    mkdirSync(dirname(file), { recursive: true })
+    writeFileSync(file, content)
+  }
+  const pages = []
+  function page(route, title, description, body, section, script) {
+    if (route && !/^[a-z0-9-]+(?:\/[a-z0-9-]+)*$/.test(route)) throw new Error('Invalid page route: ' + route)
+    const links = linksFrom(route)
+    pages.push(route)
+    write(join(route, 'index.html'), layout({ title, description, body: body(links), section, links, script }))
+  }
+
+  page('', 'Learn how languages work', 'Free beginner German and French lessons, a German verb trainer, and study guides.',
+    links => homePage(courses, guides, links))
+  const coursesDescription = 'Build a foundation in German or French with short lessons and quick checks.'
+  page('courses', 'Courses', coursesDescription,
+    links => intro('Courses', coursesDescription) + courseCards(courses, links, 'h2'), 'courses')
+  for (const course of courses) {
+    page(coursePath(course), course.name, course.summary, links => coursePage(course, links), 'courses')
+    for (const [index, lesson] of course.lessons.entries()) {
+      page(lessonPath(course, lesson), lesson.title, lesson.summary,
+        links => lessonPage(course, lesson, index, links), 'courses', 'lesson.js')
+    }
+  }
+  const guideDescription = 'Small ways to practice vocabulary, grammar, and recall between lessons.'
+  page('blog', 'Study guides', guideDescription,
+    links => intro('Study guides', guideDescription) + guideCards(guides, links, 'h2'), 'blog')
+  for (const guide of guides) {
+    const course = courses.find(item => item.id === guide.course)
+    if (!course?.lessons.some(lesson => lesson.id === guide.lesson)) {
+      throw new Error('Unknown guide lesson: ' + guide.id)
+    }
+    page(guidePath(guide), guide.title, guide.summary, links => guidePage(guide, course, links), 'blog')
+  }
+  page(gamePath, 'German verb trainer', 'Practice conjugating common German verbs across nine verb forms.',
+    links => trainerPage(formLabels, verbs, links), 'game', 'trainer.js')
+  const privacy = 'LangCentral’s exercises run in your browser. The site code sets no cookies and sends no answers or scores to a server. Your trainer score resets when you reload the page.'
+  page('privacy', 'Privacy', privacy, () => intro('Privacy', privacy) +
+    '<p class="reading">The hosting provider may log requests for security and operations. External reference links are governed by their own sites.</p>')
+  const base = site?.pathname ?? '/'
+  const errorLinks = { page: path => base + (path ? path + '/' : ''), asset: path => base + 'assets/' + path }
+  const title = 'Page not found'
+  const description = 'This page is unavailable. Try the current courses or return to the homepage.'
+  write('404.html', layout({ title, description, links: errorLinks, body: intro(title, description) +
+    '<a class="button" href="' + errorLinks.page('courses') + '">Browse courses</a>' }))
+
+  for (const asset of ['icon.png', 'styles.css', 'lesson.js', 'trainer.js', 'verb-logic.js']) {
+    const target = join(output, 'assets', asset)
+    mkdirSync(dirname(target), { recursive: true })
+    copyFileSync(new URL('./assets/' + asset, import.meta.url), target)
+  }
+  write('assets/verbs.js', 'export const verbs = ' + JSON.stringify(verbs) + '\n')
+  write('.nojekyll', '')
+  if (site) {
+    const urls = pages.map(route => '<url><loc>' + escape(new URL(route ? route + '/' : '', site)) + '</loc></url>')
+    write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n' +
+      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls.join('\n') + '\n</urlset>\n')
+    write('robots.txt', 'User-agent: *\nSitemap: ' + new URL('sitemap.xml', site) + '\n')
+  }
+  return pages
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  canonical(process.env.SITE_URL)
+  rmSync(dist, { recursive: true, force: true })
+  const pages = build()
+  console.log('Built ' + pages.length + ' routes into dist/.')
+}
