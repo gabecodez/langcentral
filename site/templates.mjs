@@ -124,10 +124,9 @@ export function homePage(courses, guides, links) {
         <span class="letter-globe__fallback" aria-hidden="true">Å  あ  ß  Ž<br>ñ  Ω  Æ  字<br>ğ  é  Я  ø</span>
         <canvas aria-hidden="true"></canvas>
       </button>
-      <figcaption class="letter-globe__controls" data-globe-controls hidden>
-        <span>Hover to move letters. Click or tap to scatter them.</span>
+      <div class="letter-globe__controls" data-globe-controls hidden>
         <button class="letter-globe__toggle" type="button" data-globe-toggle>Pause globe</button>
-      </figcaption>
+      </div>
     </figure>
   </section>
   <section class="page-section">

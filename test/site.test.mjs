@@ -68,6 +68,7 @@ test('publishes only linked static assets, including under a project subpath', (
     assert.match(home, /<figure[^>]+data-globe>/)
     assert.match(home, /Browse all study guides/)
     assert.match(home, /<button[^>]+data-globe-toggle/)
+    assert.doesNotMatch(home, /Hover to move letters|Click or tap to scatter them/)
     assert.match(home, /<script type="module" src="assets\/globe\.js">/)
     const selfHost = readFileSync(join(output, 'self-host/index.html'), 'utf8')
     assert.ok(selfHost.includes('https://github.com/gabecodez/langcentral/archive/refs/heads/main.zip'))
