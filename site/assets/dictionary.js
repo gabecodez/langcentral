@@ -1,6 +1,6 @@
 
 import { dictionary } from './dictionary-data.js'
-import { createDictionaryLookup } from './dictionary-lookup.js'
+import { createDictionaryLookup, exampleTitleInLesson } from './dictionary-lookup.js'
 
 const root = document.querySelector('[data-dictionary]')
 const form = root.querySelector('form')
@@ -106,9 +106,10 @@ function render() {
   } else {
     status.textContent = results.entries.length + ' meanings and ' + results.examples.length + ' lesson examples.'
   }
-  const sample = lesson && dictionary.examples.find(example => example.lesson === lesson && example.course === from.value)
-  scope.hidden = !sample
-  scopeLabel.textContent = sample ? 'Lesson: ' + sample.title : ''
+  const scopedExample = lesson && dictionary.examples.find(example => example.course === from.value &&
+    exampleTitleInLesson(example, lesson))
+  scope.hidden = !scopedExample
+  scopeLabel.textContent = scopedExample ? 'Lesson: ' + exampleTitleInLesson(scopedExample, lesson) : ''
 }
 
 function replaceUrl() {
@@ -125,7 +126,7 @@ function readUrl() {
   from.value = find(params.get('from'))?.id ?? ''
   to.value = find(params.get('to'))?.id ?? ''
   const requestedLesson = params.get('lesson')
-  lesson = dictionary.examples.some(example => example.course === from.value && example.lesson === requestedLesson)
+  lesson = dictionary.examples.some(example => example.course === from.value && exampleTitleInLesson(example, requestedLesson))
     ? requestedLesson : ''
   render()
 }

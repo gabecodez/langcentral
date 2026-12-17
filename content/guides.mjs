@@ -1,10 +1,13 @@
+import { courses } from './courses.mjs'
+import { verbCourses } from './verb-courses.mjs'
+import { completeStudyGuides } from './guides-workbook.mjs'
 import { practiceGuides } from './guides-practice.mjs'
 
 import { dictionaryGuides } from './guides-dictionary.mjs'
 
 import { regionalGuides } from './guides-regional.mjs'
 
-export const guides = [
+const authoredGuides = [
   ...regionalGuides,
   ...dictionaryGuides,
   ...practiceGuides,
@@ -42,3 +45,5 @@ export const guides = [
     course: 'german', lesson: 'word-order',
   },
 ]
+
+export const guides = completeStudyGuides(courses, authoredGuides, verbCourses)

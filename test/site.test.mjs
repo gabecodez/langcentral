@@ -12,6 +12,8 @@ import { escape, groupLessons } from '../site/templates.mjs'
 import { courses } from '../content/courses.mjs'
 import { levels } from '../content/courses/levels.mjs'
 import { guides } from '../content/guides.mjs'
+import { minimumGuides } from '../content/guides-workbook.mjs'
+import { minimumLessons } from '../content/courses/workbook.mjs'
 import { buildDictionary } from '../site/dictionary.mjs'
 import { createDictionaryLookup } from '../site/assets/dictionary-lookup.js'
 
@@ -24,8 +26,8 @@ test('publishes only linked static assets, including under a project subpath', (
     const files = readdirSync(output, { recursive: true, withFileTypes: true })
       .filter(entry => entry.isFile()).map(entry => join(entry.parentPath, entry.name))
     const lessonCount = courses.reduce((count, course) => count + course.lessons.length, 0)
-    assert.ok(lessonCount >= 559)
-    assert.ok(guides.length >= 26)
+    assert.ok(lessonCount >= courses.length * minimumLessons)
+    assert.ok(guides.length >= courses.length * minimumGuides)
     const dictionary = buildDictionary(courses)
     assert.equal(routes.length, 7 + guides.length + courses.length * 2 + lessonCount + dictionary.languages.length + dictionary.senses.length)
     assert.ok(routes.includes('practice'))
@@ -51,6 +53,14 @@ test('publishes only linked static assets, including under a project subpath', (
       const coursePage = readFileSync(join(output, 'courses', id, 'index.html'), 'utf8')
       assert.ok(routes.includes('dictionary/' + id))
       assert.match(coursePage, /Browse dictionary/)
+      assert.match(coursePage, /href="#study-guides"/)
+      assert.match(coursePage, /id="study-guides"/)
+      const ownGuides = guides.filter(guide => guide.course === id)
+      assert.ok(ownGuides.length >= minimumGuides, id)
+      assert.equal((coursePage.match(/class="guide-card"/g) ?? []).length, ownGuides.length)
+      for (const guide of ownGuides) {
+        assert.ok(coursePage.includes('blog/' + guide.id + '/'), guide.id)
+      }
       assert.ok(coursePage.includes('data-course-progress="' + id + '"'))
       assert.match(coursePage, /data-resume-course href="introductions\/">Start course/)
       assert.match(coursePage, /src="[^"]+\/course-progress\.js"/)
@@ -103,6 +113,8 @@ test('publishes only linked static assets, including under a project subpath', (
     const home = readFileSync(join(output, 'index.html'), 'utf8')
     const blog = readFileSync(join(output, 'blog/index.html'), 'utf8')
     assert.equal((blog.match(/class="guide-card"/g) ?? []).length, guides.length)
+    assert.equal(new Set(guides.map(guide => guide.id)).size, guides.length)
+    assert.match(blog, /id="guides-georgian"/)
     assert.match(home, /<figure[^>]+data-globe>/)
     assert.match(home, /Browse all study guides/)
     assert.match(home, /<button[^>]+data-globe-toggle/)
@@ -159,7 +171,9 @@ test('lesson check indexes and escaping stay valid', () => {
   ])
   assert.equal(escape('<tag attr="x"> &'), '&lt;tag attr=&quot;x&quot;&gt; &amp;')
   for (const course of courses) {
-    assert.ok(course.lessons.length >= (expanded.get(course.id) ?? 8), course.id)
+    assert.ok(course.lessons.length >= minimumLessons, course.id)
+    assert.ok(course.lessons.filter(lesson => !lesson.workbook).length >= (expanded.get(course.id) ?? 8), course.id)
+    assert.ok(course.lessons.some(lesson => lesson.workbook && lesson.sections.some(part => part.passage)), course.id)
     const units = groupLessons(course)
     assert.deepEqual(units.flatMap(unit => unit.lessons), course.lessons)
     assert.deepEqual([...new Set(units.map(unit => unit.level))], levels.map(([level]) => level))
@@ -288,6 +302,13 @@ test('dictionary matches whole meanings, accents and script variants and links t
   assert.equal(data.languages.length, courses.length + 1)
   assert.ok(data.senses.length >= 70)
   assert.ok(data.examples.length >= 1200)
+  const workbookExamples = data.examples.filter(example => example.lesson.startsWith('practice-'))
+  assert.equal(workbookExamples.length, new Set(workbookExamples.map(({ course, text }) => course + '\n' + text)).size)
+  assert.equal(workbookExamples.length, 4 * courses.length)
+  const reading = courses.find(course => course.id === 'urdu').lessons.findLast(lesson => lesson.workbook)
+  const reused = lookup({ from: 'urdu', lesson: reading.id }).examples
+  assert.equal(reused.length, 2)
+  assert.ok(reused.every(example => example.course === 'urdu' && example.lesson === reading.id && example.title === reading.title))
   for (const course of courses) {
     const entries = data.senses.filter(sense => sense.terms[course.id])
     assert.ok(entries.length >= 30, course.id)

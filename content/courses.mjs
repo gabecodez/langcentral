@@ -11,6 +11,8 @@ import { japanese } from './courses/japanese.mjs'
 import { korean } from './courses/korean.mjs'
 import { addStudyPath } from './courses/levels.mjs'
 import { additionalCourses } from './courses/expansion.mjs'
+import { completePracticePaths } from './courses/workbook.mjs'
+import { verbCourses } from './verb-courses.mjs'
 import { germanPath, frenchPath, spanishPath, italianPath } from './courses/path-german-romance.mjs'
 import { portuguesePath, dutchPath, polishPath, swedishPath } from './courses/path-other-european.mjs'
 import { japanesePath, koreanPath } from './courses/path-east-asian.mjs'
@@ -201,4 +203,4 @@ const existingCourses = [
   korean,
 ].map(course => addStudyPath(course, studyPaths[course.id]))
 
-export const courses = [...existingCourses, ...additionalCourses]
+export const courses = completePracticePaths([...existingCourses, ...additionalCourses], verbCourses)

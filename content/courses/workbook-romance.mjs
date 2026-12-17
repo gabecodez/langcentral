@@ -1,0 +1,80 @@
+export const romanceReadings = {
+  french: [
+    'Le troc de livres aura lieu à onze heures à la bibliothèque. Le lieu de rendez-vous en plein air est fermé à cause de la pluie.',
+    'Je peux venir à onze heures, mais mon ami arrivera plus tard. Est-ce qu’on peut déposer nos livres à l’accueil après le troc ?',
+    'Les organisateurs ont recensé davantage de livres échangés cette fois-ci. Ils n’ont pas compté les personnes venues seulement regarder.',
+    'Une bénévole dit que la nouvelle salle était plus facile à trouver, mais que certains visiteurs ne pouvaient pas lire le panneau. Elle propose un panneau plus lisible pour la prochaine fois.',
+  ],
+  'african-french': [
+    'L’échange de livres se fera à onze heures à la bibliothèque. Le lieu de rendez-vous en plein air est fermé à cause de la pluie.',
+    'Je peux venir à onze heures, mais mon ami arrivera plus tard. On peut laisser nos livres à l’accueil après l’échange ?',
+    'Les organisateurs ont noté qu’il y a eu plus de livres échangés cette fois-ci. Ils n’ont pas compté les gens qui sont venus juste pour regarder.',
+    'Une volontaire dit qu’il était plus facile de trouver la nouvelle salle, mais que certains visiteurs n’ont pas pu lire le panneau. Elle propose un panneau plus clair la prochaine fois.',
+  ],
+  spanish: [
+    'El intercambio de libros se hará a las once en la biblioteca. El punto de encuentro al aire libre está cerrado por la lluvia.',
+    'Puedo venir a las once, pero mi amigo llegará más tarde. ¿Podemos dejar nuestros libros en recepción después del intercambio?',
+    'Los organizadores registraron más libros intercambiados esta vez. No contaron a quienes solo vinieron a mirar.',
+    'Una voluntaria dice que la nueva sala era más fácil de encontrar, pero que algunos visitantes no pudieron leer el cartel. Propone un cartel más claro la próxima vez.',
+  ],
+  'spain-spanish': [
+    'El intercambio de libros tendrá lugar a las once en la biblioteca. El punto de encuentro al aire libre está cerrado por la lluvia.',
+    'Puedo ir a las once, pero mi amigo llegará más tarde. ¿Podemos dejar nuestros libros en el mostrador después del intercambio?',
+    'Los organizadores han registrado más libros intercambiados esta vez. No han contado a quienes solo han venido a mirar.',
+    'Una voluntaria dice que la sala nueva era más fácil de encontrar, pero que algunos visitantes no han podido leer el cartel. Sugiere poner un cartel más claro la próxima vez.',
+  ],
+  'mexican-spanish': [
+    'El intercambio de libros se va a hacer a las once en la biblioteca. El punto de reunión al aire libre está cerrado por la lluvia.',
+    'Puedo llegar a las once, pero mi amigo va a llegar más tarde. ¿Podemos dejar nuestros libros en el mostrador después del intercambio?',
+    'Los organizadores registraron más libros intercambiados esta vez. No contaron a las personas que solo fueron a ver.',
+    'Una voluntaria dice que el salón nuevo era más fácil de encontrar, pero que algunos visitantes no pudieron leer el letrero. Sugiere un letrero más claro para la próxima vez.',
+  ],
+  italian: [
+    'Lo scambio di libri si terrà alle undici in biblioteca. Il punto di ritrovo all’aperto è chiuso a causa della pioggia.',
+    'Posso venire alle undici, ma il mio amico arriverà più tardi. Possiamo lasciare i nostri libri al banco dopo lo scambio?',
+    'Gli organizzatori hanno registrato più libri scambiati questa volta. Non hanno contato chi è venuto solo per guardare.',
+    'Una volontaria dice che la nuova sala era più facile da trovare, ma che alcuni visitatori non riuscivano a leggere il cartello. Propone un cartello più chiaro per la prossima volta.',
+  ],
+  portuguese: [
+    'A troca de livros vai acontecer às onze na biblioteca. O ponto de encontro ao ar livre está fechado por causa da chuva.',
+    'Posso chegar às onze, mas meu amigo vai chegar mais tarde. A gente pode deixar nossos livros no balcão depois da troca?',
+    'Os organizadores registraram mais livros trocados desta vez. Eles não contaram as pessoas que vieram só para olhar.',
+    'Uma voluntária diz que a sala nova era mais fácil de encontrar, mas que alguns visitantes não conseguiram ler a placa. Ela sugere uma placa mais clara da próxima vez.',
+  ],
+  'european-portuguese': [
+    'A troca de livros realiza-se às onze na biblioteca. O ponto de encontro ao ar livre está fechado devido à chuva.',
+    'Posso chegar às onze, mas o meu amigo chegará mais tarde. Podemos deixar os nossos livros no balcão depois da troca?',
+    'Os organizadores registaram mais livros trocados desta vez. Não contaram as pessoas que vieram só para ver.',
+    'Uma voluntária diz que a sala nova era mais fácil de encontrar, mas que alguns visitantes não conseguiram ler o cartaz. Sugere um cartaz mais claro da próxima vez.',
+  ],
+  catalan: [
+    'L’intercanvi de llibres es farà a les onze a la biblioteca. El punt de trobada a l’aire lliure està tancat per la pluja.',
+    'Puc venir a les onze, però el meu amic arribarà més tard. Podem deixar els nostres llibres al taulell després de l’intercanvi?',
+    'Els organitzadors han registrat més llibres intercanviats aquesta vegada. No han comptat les persones que només han vingut a mirar.',
+    'Una voluntària diu que la sala nova era més fàcil de trobar, però que alguns visitants no podien llegir el cartell. Proposa un cartell més clar per a la pròxima vegada.',
+  ],
+  galician: [
+    'O intercambio de libros terá lugar ás once na biblioteca. O punto de encontro ao aire libre está pechado por mor da chuvia.',
+    'Podo chegar ás once, pero o meu amigo chegará máis tarde. Podemos deixar os nosos libros no mostrador despois do intercambio?',
+    'Os organizadores rexistraron máis libros intercambiados desta vez. Non contaron as persoas que só viñeron mirar.',
+    'Unha voluntaria di que a sala nova era máis fácil de atopar, pero que algunhas persoas non puideron ler o cartel. Propón un cartel máis claro para a próxima vez.',
+  ],
+  romanian: [
+    'Schimbul de cărți va avea loc la ora unsprezece, la bibliotecă. Locul de întâlnire în aer liber este închis din cauza ploii.',
+    'Pot să vin la unsprezece, dar prietenul meu va ajunge mai târziu. Putem lăsa cărțile noastre la ghișeu după schimb?',
+    'Organizatorii au înregistrat mai multe cărți schimbate de data aceasta. Nu i-au numărat pe cei care au venit doar să se uite.',
+    'O voluntară spune că sala nouă era mai ușor de găsit, dar că unii vizitatori nu au putut citi afișul. Ea propune un afiș mai clar data viitoare.',
+  ],
+  romansh: [
+    'Il barat da cudeschs ha lieu a las indesch en la biblioteca. Il lieu d’inscunter al liber è serrà pervia da la plievgia.',
+    'Jau poss vegnir a las indesch, ma mes ami vegn pli tard. Pudain nus laschar noss cudeschs al spurtegl suenter il barat?',
+    'Ils organisaturs han registrà dapli cudeschs barattads questa giada. Els n’han betg dumbrà las persunas ch’èn vegnidas mo per guardar.',
+    'Ina voluntaria di ch’igl è stà pli simpel da chattar la nova stanza. Intgins visitaders n’han dentant betg pudì leger il placat. Ella propona in placat pli cler per la proxima giada.',
+  ],
+  latin: [
+    'Permūtātiō librōrum hōrā ūndecimā in bibliothēcā fīet. Locus conventūs sub dīvō propter imbrem clausus est.',
+    'Hōrā ūndecimā venīre possum, sed amīcus meus serius veniet. Possumusne librōs nostrōs post permūtātiōnem apud mēnsam relinquere?',
+    'Quī conventum parāvērunt plūrēs librōs permūtātōs hāc vice in tabulās rettulērunt. Eōs quī spectandī tantum causā vēnērunt nōn numerāvērunt.',
+    'Mulier quae operam suam ultrō obtulit ait novam aulam facilius invenīrī potuisse, sed nōnnūllōs visitātōrēs titulum legere nōn potuisse. Monet ut proximā vice titulus clārior adhibeātur.',
+  ],
+}

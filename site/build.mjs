@@ -7,7 +7,7 @@ import { buildDictionary, dictionaryPath, examplesBySense, sensePath } from './d
 import { dictionaryHome, languageDictionary, meaningDictionary } from './dictionary-pages.mjs'
 import { verbCourses } from '../content/verb-courses.mjs'
 import {
-  courseCatalogue, coursePage, coursePath, escape, gamePath, guideCards, guidePage, guidePath,
+  courseCatalogue, coursePage, coursePath, escape, gamePath, guideCatalogue, guidePage, guidePath,
   homePage, intro, layout, lessonPage, lessonPath, linksFrom, practicePage, privacyPage, selfHostPage, trainerPage,
 } from './templates.mjs'
 
@@ -80,6 +80,7 @@ export function build({ output = dist, siteUrl = process.env.SITE_URL, redirectS
     page(sensePath(sense), sense.gloss + ' in other languages', sense.definition,
       links => meaningDictionary(sense, dictionary, samples, links), 'dictionary')
   }
+  const guidesByCourse = Map.groupBy(guides, guide => guide.course)
   const flags = new Set()
   for (const course of courses) {
     if (course.flag) {
@@ -90,7 +91,9 @@ export function build({ output = dist, siteUrl = process.env.SITE_URL, redirectS
     if (trainer?.language !== course.language) throw new Error('Missing verb trainer for ' + course.id)
     page(gamePath(course), course.name + ' verb trainer', trainer.description ?? 'Practice common ' + course.name + ' verb forms.',
       links => trainerPage(course, trainer, links), 'game', 'trainer.js')
-    page(coursePath(course), course.name, course.summary, links => coursePage(course, links), 'courses', 'course-progress.js')
+    const courseGuides = guidesByCourse.get(course.id)
+    page(coursePath(course), course.name, course.summary,
+      links => coursePage(course, courseGuides, links), 'courses', 'course-progress.js')
     for (const [index, lesson] of course.lessons.entries()) {
       page(lessonPath(course, lesson), lesson.title, lesson.summary,
         links => lessonPage(course, lesson, index, links), 'courses', 'lesson.js')
@@ -98,7 +101,7 @@ export function build({ output = dist, siteUrl = process.env.SITE_URL, redirectS
   }
   const guideDescription = 'Small ways to practice vocabulary, grammar, and recall between lessons.'
   page('blog', 'Study guides', guideDescription,
-    links => intro('Study guides', guideDescription) + guideCards(guides, links, 'h2'), 'blog')
+    links => intro('Study guides', guideDescription) + guideCatalogue(courses, guidesByCourse, links), 'blog')
   for (const guide of guides) {
     const course = courses.find(item => item.id === guide.course)
     if (guide.meaning && !dictionary.senses.some(sense => sense.id === guide.meaning)) {

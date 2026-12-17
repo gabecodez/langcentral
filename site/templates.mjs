@@ -141,6 +141,20 @@ export function guideCards(guides, links, heading = 'h3') {
     </article>`).join('')}</div>`
 }
 
+export function guideCatalogue(courses, guidesByCourse, links) {
+  const alphabetized = [...courses].sort((a, b) => a.name.localeCompare(b.name, 'en'))
+  return `<details class="guide-course-picker">
+    <summary>Jump to a course</summary>
+    <nav class="level-links" aria-label="Course guides">
+      ${alphabetized.map(course => `<a href="#guides-${e(course.id)}">${e(course.name)}</a>`).join('')}
+    </nav>
+  </details>
+  ${alphabetized.map(course => `<section class="page-section" id="guides-${e(course.id)}">
+    <h2>${e(course.name)}</h2>
+    ${guideCards(guidesByCourse.get(course.id), links)}
+  </section>`).join('')}`
+}
+
 export function homePage(courses, guides, links) {
   return `<section class="hero">
     <div>
@@ -230,7 +244,7 @@ function lessonList(course, unit, links) {
       <p>${e(lesson.summary)}</p></li>`).join('')}</ol>`
 }
 
-export function coursePage(course, links) {
+export function coursePage(course, guides, links) {
   const units = groupLessons(course)
   return `<header class="page-intro">
     <a class="back-link" href="${links.page('courses')}">← All courses</a>
@@ -245,6 +259,7 @@ export function coursePage(course, links) {
         <a class="button secondary" href="${links.page(dictionaryPath(course))}">Browse dictionary</a>
       </div>
       <p class="page-detail" data-progress-unavailable role="status" hidden>This browser isn’t saving progress.</p>
+      <a class="text-link all-guides" href="#study-guides">Read the study guides ${arrow}</a>
     </div>
   </header>
   <section class="page-section" aria-labelledby="learning-path">
@@ -265,6 +280,10 @@ export function coursePage(course, links) {
       </section>`
     }).join('')}
     <p class="page-detail">See the <a href="${cefrReference}">Council of Europe CEFR scale</a> for the broader skills associated with each level.</p>
+  </section>
+  <section class="page-section" id="study-guides">
+    <h2>Study guides</h2>
+    ${guideCards(guides, links)}
   </section>
   <section class="page-section references">
     <h2>Further reading</h2>
@@ -296,6 +315,7 @@ export function lessonPage(course, lesson, index, links) {
   const previous = course.lessons[index - 1]
   const next = course.lessons[index + 1]
   const check = lesson.check
+  const hasCorpusExamples = lesson.sections.some(part => part.examples.length && (!lesson.workbook || part.passage))
   const { level } = groupLessons(course).findLast(unit => unit.start <= index + 1)
   return `<article class="reading">
     <header class="page-intro">
@@ -304,7 +324,9 @@ export function lessonPage(course, lesson, index, links) {
       <p class="page-detail">${e(level)} level, lesson ${index + 1} of ${course.lessons.length}</p>
       <p class="completed-lesson" data-lesson-completed role="status" hidden>Lesson completed</p>
       <p class="lede">${e(lesson.summary)}</p>
-      ${lesson.sections.some(part => part.examples.length) ? `<a class="text-link" href="${links.page('dictionary')}?from=${e(course.id)}&amp;lesson=${e(lesson.id)}">Find this lesson’s examples in the dictionary ${arrow}</a>` : ''}
+      ${hasCorpusExamples
+        ? `<a class="text-link" href="${links.page('dictionary')}?from=${e(course.id)}&amp;lesson=${e(lesson.id)}">Find this lesson’s examples in the dictionary ${arrow}</a>`
+        : lesson.workbook ? `<a class="text-link" href="${links.page(dictionaryPath(course))}">Browse course vocabulary ${arrow}</a>` : ''}
     </header>
     ${lesson.sections.map(part => `<section class="explanation">
       <h2>${e(part.title)}</h2>
@@ -350,12 +372,14 @@ export function guidePage(guide, course, links) {
       <p class="page-detail">${guide.minutes} min read</p>
       <p class="lede">${e(guide.summary)}</p>
     </header>
-    ${guide.sections.map(([title, text]) => `<section class="explanation">
-      <h2>${e(title)}</h2><p>${e(text)}</p>
+    ${guide.sections.map(([title, text, example]) => `<section class="explanation">
+      <h2>${e(title)}</h2>
+      ${example ? lessonExamples({ passage: true, examples: [[example, text]] }, course.language) : `<p>${e(text)}</p>`}
     </section>`).join('')}
     <div class="actions">
       <a class="button" href="${links.page(coursePath(course) + '/' + guide.lesson)}">Practice with a lesson</a>
       <a class="button secondary" href="${links.page(dictionaryPath(course))}">Browse ${e(course.name)} vocabulary</a>
+      ${guide.trainer ? `<a class="button secondary" href="${links.page(gamePath(course))}">Open the verb trainer</a>` : ''}
       ${guide.meaning ? `<a class="button secondary" href="${links.page(sensePath({ id: guide.meaning }))}">Compare this meaning</a>` : ''}
     </div>
   </article>`

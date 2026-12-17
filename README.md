@@ -2,7 +2,7 @@
 
 [Study on LangCentral](https://gabecodez.github.io/langcentral/).
 
-LangCentral is a free, self-hostable language-learning site. It includes 559 lessons across 48 courses, with regional varieties, Classical and Ecclesiastical Latin, and constructed languages. Each course offers an A1–C2 learning path, bilingual examples or readings, and quick checks. The site also has 26 study guides and [browser-based verb trainers](https://gabecodez.github.io/langcentral/practice/) for every course.
+LangCentral is a free, self-hostable language-learning site. It includes 1,440 lessons across 48 courses, with regional varieties, Classical and Ecclesiastical Latin, and constructed languages. Each course has at least 30 lessons and four study guides, plus an A1–C2 learning path, [a dictionary](https://gabecodez.github.io/langcentral/dictionary/), and [a browser-based verb trainer](https://gabecodez.github.io/langcentral/practice/). Applied practice includes short readings, quick checks, and writing tasks.
 
 The [dictionary](https://gabecodez.github.io/langcentral/dictionary/) links shared meanings and more than 1,000 bilingual examples to the courses that teach them. Search from English or another course language, compare translations, or browse vocabulary without JavaScript. The vocabulary and examples are part of the source distribution, and lookup runs locally in the browser.
 

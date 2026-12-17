@@ -43,6 +43,11 @@ function scoreContext(keys, query) {
   return containsPhrase(relaxedText, relaxed) ? 1 : 0
 }
 
+export function exampleTitleInLesson(example, lesson) {
+  if (example.lesson === lesson) return example.title
+  return example.alsoIn?.find(([id]) => id === lesson)?.[1]
+}
+
 export function createDictionaryLookup({ languages, senses, examples }) {
   const languageById = Object.fromEntries(languages.map(item => [item.id, item.language]))
   const keysFor = (text, id) => lookupKeys(text, languageById[id])
@@ -58,7 +63,7 @@ export function createDictionaryLookup({ languages, senses, examples }) {
   return function lookup({ text = '', from = '', to = '', lesson = '' }) {
     const queries = Object.fromEntries(languages.map(({ id }) => [id, keysFor(text, id)]))
     const lessonContexts = lesson && !text.trim() ? context.filter(({ example }) =>
-      example.lesson === lesson && example.course === from) : null
+      example.course === from && exampleTitleInLesson(example, lesson)) : null
     const termsFound = terms.flatMap(({ from: id, sense, keys }) => {
       if ((from && from !== id) || (to && (id === to || !sense.terms[to]))) return []
       const score = lessonContexts
@@ -81,7 +86,8 @@ export function createDictionaryLookup({ languages, senses, examples }) {
       .flatMap(({ sense }) => sense.terms[to].map(form => keysFor(form, to))) : []
     const matches = text.trim() || lesson ? context.flatMap(({ example, source, translation, reading }) => {
       const { course } = example
-      if (lesson && example.lesson !== lesson) return []
+      const scopedTitle = lesson ? exampleTitleInLesson(example, lesson) : ''
+      if (lesson && (!scopedTitle || course !== from)) return []
       const allowSource = (!from || from === course) && (!to || to === 'english' || directPair)
       const allowEnglish = (!from || from === 'english') && (!to || to === course)
       const score = Math.max(
@@ -90,7 +96,8 @@ export function createDictionaryLookup({ languages, senses, examples }) {
         allowSource ? scoreContext(reading, queries.english) : 0,
         ...(to === course ? equivalentQueries.map(query => scoreContext(source, query)) : []),
       )
-      return score ? [{ example, score }] : []
+      const result = scopedTitle ? { ...example, lesson, title: scopedTitle } : example
+      return score ? [{ example: result, score }] : []
     }).sort((a, b) => b.score - a.score).map(({ example }) => example) : []
     return { entries, examples: matches }
   }
