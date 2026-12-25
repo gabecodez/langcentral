@@ -47,7 +47,7 @@ export function layout({ title, description, section, links, body, script }) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="${e(description)}">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; connect-src 'self' https://cloudflareinsights.com; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>${e(title)} – LangCentral</title>
   <link rel="icon" type="image/png" href="${links.asset('icon.png')}">
   <link rel="stylesheet" href="${links.asset('styles.css')}">
@@ -77,6 +77,7 @@ export function layout({ title, description, section, links, body, script }) {
       <span><a href="${links.page('self-host')}">Self-host</a> <a href="${links.page('privacy')}">Privacy</a> <a href="https://creativecommons.org/licenses/by/4.0/">Content license</a></span>
     </div>
   </footer>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"36ef973e33aa4863bb3443e5e3e0b329"}'></script>
 </body>
 </html>
 `
