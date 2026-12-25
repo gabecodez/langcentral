@@ -111,6 +111,7 @@ test('publishes only linked static assets, including under a project subpath', (
       }
     }
     const home = readFileSync(join(output, 'index.html'), 'utf8')
+    assert.doesNotMatch(home, /publisher\.js|google-adsense-account/)
     const blog = readFileSync(join(output, 'blog/index.html'), 'utf8')
     assert.equal((blog.match(/class="guide-card"/g) ?? []).length, guides.length)
     assert.equal(new Set(guides.map(guide => guide.id)).size, guides.length)
@@ -371,4 +372,23 @@ test('course resumption follows the last opened lesson and finds unfinished work
   assert.equal(resumeLesson(lessons, ['first', 'third', 'fourth'], 'fourth'), 'second')
   assert.equal(resumeLesson(lessons, ['first'], 'removed-lesson'), 'second')
   assert.equal(resumeLesson(lessons, lessons, 'third'), 'first')
+})
+
+test('only the public reading pages include the publisher module and matching CSP hash', () => {
+  const output = mkdtempSync(join(tmpdir(), 'langcentral-publisher-'))
+  try {
+    build({ output, siteUrl: 'https://gabecodez.github.io/langcentral/' })
+    const read = route => readFileSync(join(output, route, 'index.html'), 'utf8')
+    for (const route of ['', 'blog', 'courses/german/introductions']) {
+      const html = read(route)
+      const hash = html.match(/publisher\.js" integrity="(sha384-[^"]+)"/)?.[1]
+      assert.ok(hash && html.includes("'" + hash + "'"))
+      assert.match(html, /google-adsense-account/)
+    }
+    for (const route of ['privacy', 'practice', 'dictionary', 'self-host']) {
+      assert.doesNotMatch(read(route), /publisher\.js|google-adsense-account/)
+    }
+  } finally {
+    rmSync(output, { recursive: true, force: true })
+  }
 })

@@ -1,4 +1,5 @@
-import { copyFileSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { readFileSync, copyFileSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { courses } from '../content/courses.mjs'
@@ -44,6 +45,10 @@ export function build({ output = dist, siteUrl = process.env.SITE_URL, redirectS
   if (redirect && (!site || site.href === redirect.href)) {
     throw new Error('Redirect builds require distinct SITE_URL and REDIRECT_SITE_URL values.')
   }
+  const published = site?.href === 'https://gabecodez.github.io/langcentral/' && !redirect
+  // Trust specific local modules by content hash on static Pages, where per-request nonces are unavailable.
+  const publisherHash = published && 'sha384-' + createHash('sha384')
+    .update(readFileSync(new URL('./assets/publisher.js', import.meta.url))).digest('base64')
   const paths = new Set()
   function write(path, content) {
     if (paths.has(path)) throw new Error('Duplicate output path: ' + path)
@@ -58,7 +63,8 @@ export function build({ output = dist, siteUrl = process.env.SITE_URL, redirectS
     const links = linksFrom(route)
     pages.push(route)
     write(join(route, 'index.html'), redirect ? movedPage(new URL(route ? route + '/' : '', redirect))
-      : layout({ title, description, body: body(links), section, links, script }))
+      : layout({ title, description, body: body(links), section, links, script,
+        publisherHash: (route === '' || section === 'blog' || (section === 'courses' && script === 'lesson.js')) ? publisherHash : null }))
   }
 
   page('', 'Learn how languages work', 'Free A1–C2 language courses, verb practice, and study guides.',
@@ -113,7 +119,7 @@ export function build({ output = dist, siteUrl = process.env.SITE_URL, redirectS
     page(guidePath(guide), guide.title, guide.summary, links => guidePage(guide, course, links), 'blog')
   }
   page('self-host', 'Self-host LangCentral', 'Download the source and host your own copy of LangCentral.', selfHostPage)
-  const privacy = 'Lessons and practice run in your browser. LangCentral stores progress here and sends no answers or scores to a server. It uses no account or site cookies.'
+  const privacy = 'Lessons and practice run in your browser. LangCentral stores progress here and sends no answers or scores to a server. No sign-in is required.'
   page('privacy', 'Privacy', privacy, () => privacyPage(privacy), undefined, 'progress-settings.js')
   if (redirect) {
     write('404.html', movedPage(redirect))
@@ -128,7 +134,7 @@ export function build({ output = dist, siteUrl = process.env.SITE_URL, redirectS
     '<a class="button" href="' + errorLinks.page('courses') + '">Browse courses</a>' }))
 
   for (const asset of ['icon.png', 'langcentral-logo.svg', 'github-mark.svg', 'github-mark-LICENSE.txt', 'dm-sans.woff2',
-    'dm-sans-OFL.txt', 'styles.css', 'dictionary.js', 'dictionary-lookup.js', 'lesson.js', 'trainer.js', 'verb-logic.js', 'globe.js', 'globe-motion.js', 'progress-store.js', 'course-progress.js', 'progress-settings.js', 'flags/LICENSE.txt', ...flags]) {
+    'dm-sans-OFL.txt', 'styles.css', 'dictionary.js', 'dictionary-lookup.js', 'lesson.js', 'trainer.js', 'verb-logic.js', 'globe.js', 'globe-motion.js', 'progress-store.js', 'course-progress.js', 'progress-settings.js', 'flags/LICENSE.txt', ...(published ? ['publisher.js'] : []), ...flags]) {
     const target = join(output, 'assets', asset)
     mkdirSync(dirname(target), { recursive: true })
     copyFileSync(new URL('./assets/' + asset, import.meta.url), target)

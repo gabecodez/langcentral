@@ -27,7 +27,10 @@ export function linksFrom(route) {
   }
 }
 
-export function layout({ title, description, section, links, body, script }) {
+export function layout({ title, description, section, links, body, script, publisherHash }) {
+  const policy = publisherHash
+    ? `script-src 'strict-dynamic' 'self' https://static.cloudflareinsights.com https://pagead2.googlesyndication.com '${publisherHash}'; object-src 'none'; base-uri 'none'; form-action 'none'`
+    : "default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; connect-src 'self' https://cloudflareinsights.com; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
   const nav = (name, url, label) => {
     const classes = name === 'github' ? 'site-nav__link site-nav__link--source' : 'site-nav__link'
     const current = section === name ? ' aria-current="location"' : ''
@@ -47,11 +50,12 @@ export function layout({ title, description, section, links, body, script }) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="${e(description)}">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; connect-src 'self' https://cloudflareinsights.com; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="${policy}">
+  ${publisherHash ? '<meta name="google-adsense-account" content="ca-pub-7669980320440394">' + `<script type="module" src="${links.asset('publisher.js')}" integrity="${publisherHash}"></script>` : ''}
   <title>${e(title)} – LangCentral</title>
   <link rel="icon" type="image/png" href="${links.asset('icon.png')}">
   <link rel="stylesheet" href="${links.asset('styles.css')}">
-  ${script ? `<script type="module" src="${links.asset(script)}"></script>` : ''}
+  ${script && !publisherHash ? `<script type="module" src="${links.asset(script)}"></script>` : ''}
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -77,7 +81,7 @@ export function layout({ title, description, section, links, body, script }) {
       <span><a href="${links.page('self-host')}">Self-host</a> <a href="${links.page('privacy')}">Privacy</a> <a href="https://creativecommons.org/licenses/by/4.0/">Content license</a></span>
     </div>
   </footer>
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"36ef973e33aa4863bb3443e5e3e0b329"}'></script>
+${publisherHash ? '' : `<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"36ef973e33aa4863bb3443e5e3e0b329"}'></script>`}
 </body>
 </html>
 `
@@ -210,6 +214,11 @@ export function privacyPage(description) {
         <button class="button secondary" type="button">Clear saved progress</button>
         <p class="feedback" role="status"></p>
       </div>
+    </section>
+    <section class="page-section reading" id="advertising">
+      <h2>Advertising and analytics</h2>
+      <p>On gabecodez.github.io, LangCentral, LingoLens, LingoTrail and German Verb Conjugator use Cloudflare Web Analytics for traffic statistics. Selected pages use Google AdSense. Google and its advertising partners may use cookies, web beacons, IP addresses and device identifiers to deliver and measure ads and, where permitted, personalize them based on visits to this and other websites.</p>
+      <p>See <a href="https://policies.google.com/technologies/partner-sites">how Google uses data</a> and <a href="https://www.cloudflare.com/web-analytics/privacy-first/">Cloudflare’s analytics practices</a>. Change personalized advertising in <a href="https://myadcenter.google.com/">My Ad Center</a>, manage cookies in your browser, or revisit your choices through the consent message where available.</p>
     </section>
     <p class="reading">The hosting provider may log requests for security and operations. External reference links are governed by their own sites.</p>`
 }
