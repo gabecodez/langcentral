@@ -64,6 +64,7 @@ export function build({ output = dist, siteUrl = process.env.SITE_URL, redirectS
     pages.push(route)
     write(join(route, 'index.html'), redirect ? movedPage(new URL(route ? route + '/' : '', redirect))
       : layout({ title, description, body: body(links), section, links, script,
+        canonicalUrl: site && new URL(route ? route + '/' : '', site).href,
         publisherHash: (route === '' || section === 'blog' || (section === 'courses' && script === 'lesson.js')) ? publisherHash : null }))
   }
 
@@ -139,7 +140,11 @@ export function build({ output = dist, siteUrl = process.env.SITE_URL, redirectS
     mkdirSync(dirname(target), { recursive: true })
     copyFileSync(new URL('./assets/' + asset, import.meta.url), target)
   }
-  if (published) copyFileSync(new URL('./ads.txt', import.meta.url), join(output, 'ads.txt'))
+  if (published) {
+    for (const file of ['ads.txt', 'google6c3f11482b48e1b0.html']) {
+      copyFileSync(new URL(file, import.meta.url), join(output, file))
+    }
+  }
   write('assets/dictionary-data.js', 'export const dictionary = ' + JSON.stringify(dictionary) + '\n')
   write('assets/verbs.js', 'export const verbCourses = ' + JSON.stringify(verbCourses) + '\n')
   write('.nojekyll', '')

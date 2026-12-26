@@ -27,7 +27,7 @@ export function linksFrom(route) {
   }
 }
 
-export function layout({ title, description, section, links, body, script, publisherHash }) {
+export function layout({ title, description, section, links, body, script, canonicalUrl, publisherHash }) {
   const policy = publisherHash
     ? `script-src 'strict-dynamic' 'self' https://static.cloudflareinsights.com https://pagead2.googlesyndication.com '${publisherHash}'; object-src 'none'; base-uri 'none'; form-action 'none'`
     : "default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; connect-src 'self' https://cloudflareinsights.com; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
@@ -50,6 +50,7 @@ export function layout({ title, description, section, links, body, script, publi
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="${e(description)}">
+  ${canonicalUrl ? `<link rel="canonical" href="${e(canonicalUrl)}">` : ''}
   <meta http-equiv="Content-Security-Policy" content="${policy}">
   ${publisherHash ? '<meta name="google-adsense-account" content="ca-pub-7669980320440394">' + `<script type="module" src="${links.asset('publisher.js')}" integrity="${publisherHash}"></script>` : ''}
   <title>${e(title)} – LangCentral</title>

@@ -92,6 +92,8 @@ test('publishes only linked static assets, including under a project subpath', (
       const is404 = route === 'invalid/deep'
       const file = is404 ? join(output, '404.html') : join(output, route, 'index.html')
       const page = readFileSync(file, 'utf8')
+      if (is404) assert.doesNotMatch(page, /rel="canonical"/)
+      else assert.ok(page.includes('<link rel="canonical" href="' + origin + base + (route ? route + '/' : '') + '">'))
       assert.ok(page.includes('<meta http-equiv="Content-Security-Policy"'))
       assert.equal((page.match(/<img[^>]+langcentral-logo\.svg/g) ?? []).length, 2)
       const nav = page.match(/<nav class="site-nav"[^>]*>([\s\S]*?)<\/nav>/)?.[1]
