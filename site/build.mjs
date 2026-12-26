@@ -45,7 +45,7 @@ export function build({ output = dist, siteUrl = process.env.SITE_URL, redirectS
   if (redirect && (!site || site.href === redirect.href)) {
     throw new Error('Redirect builds require distinct SITE_URL and REDIRECT_SITE_URL values.')
   }
-  const published = site?.href === 'https://gabecodez.github.io/langcentral/' && !redirect
+  const published = site?.href === 'https://langcentral.net/' && !redirect
   // Trust specific local modules by content hash on static Pages, where per-request nonces are unavailable.
   const publisherHash = published && 'sha384-' + createHash('sha384')
     .update(readFileSync(new URL('./assets/publisher.js', import.meta.url))).digest('base64')
@@ -139,6 +139,7 @@ export function build({ output = dist, siteUrl = process.env.SITE_URL, redirectS
     mkdirSync(dirname(target), { recursive: true })
     copyFileSync(new URL('./assets/' + asset, import.meta.url), target)
   }
+  if (published) copyFileSync(new URL('./ads.txt', import.meta.url), join(output, 'ads.txt'))
   write('assets/dictionary-data.js', 'export const dictionary = ' + JSON.stringify(dictionary) + '\n')
   write('assets/verbs.js', 'export const verbCourses = ' + JSON.stringify(verbCourses) + '\n')
   write('.nojekyll', '')

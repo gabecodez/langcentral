@@ -9,7 +9,7 @@ if (document.querySelector('[data-globe]')) loadModule('./globe.js')
 if (document.querySelector('[data-lesson-check]')) loadModule('./lesson.js')
 
 // Only the public reading pages use AdSense. Keep previews and copies ad-free.
-if (location.origin === 'https://gabecodez.github.io' && location.pathname.startsWith('/langcentral/')) {
+if (location.origin === 'https://langcentral.net') {
   const beacon = document.createElement('script')
   beacon.type = 'module'
   beacon.src = 'https://static.cloudflareinsights.com/beacon.min.js'

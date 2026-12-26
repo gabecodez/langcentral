@@ -377,7 +377,8 @@ test('course resumption follows the last opened lesson and finds unfinished work
 test('only the public reading pages include the publisher module and matching CSP hash', () => {
   const output = mkdtempSync(join(tmpdir(), 'langcentral-publisher-'))
   try {
-    build({ output, siteUrl: 'https://gabecodez.github.io/langcentral/' })
+    build({ output, siteUrl: 'https://langcentral.net/' })
+    assert.ok(existsSync(join(output, 'ads.txt')))
     const read = route => readFileSync(join(output, route, 'index.html'), 'utf8')
     for (const route of ['', 'blog', 'courses/german/introductions']) {
       const html = read(route)

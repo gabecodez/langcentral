@@ -217,7 +217,7 @@ export function privacyPage(description) {
     </section>
     <section class="page-section reading" id="advertising">
       <h2>Advertising and analytics</h2>
-      <p>On gabecodez.github.io, LangCentral, LingoLens, LingoTrail and German Verb Conjugator use Cloudflare Web Analytics for traffic statistics. Selected pages use Google AdSense. Google and its advertising partners may use cookies, web beacons, IP addresses and device identifiers to deliver and measure ads and, where permitted, personalize them based on visits to this and other websites.</p>
+      <p>LangCentral at langcentral.net and LingoTrail at lingotrail.net use Cloudflare Web Analytics for traffic statistics. Selected pages use Google AdSense. Google and its advertising partners may use cookies, web beacons, IP addresses and device identifiers to deliver and measure ads and, where permitted, personalize them based on visits to this and other websites.</p>
       <p>See <a href="https://policies.google.com/technologies/partner-sites">how Google uses data</a> and <a href="https://www.cloudflare.com/web-analytics/privacy-first/">Cloudflare’s analytics practices</a>. Change personalized advertising in <a href="https://myadcenter.google.com/">My Ad Center</a>, manage cookies in your browser, or revisit your choices through the consent message where available.</p>
     </section>
     <p class="reading">The hosting provider may log requests for security and operations. External reference links are governed by their own sites.</p>`
