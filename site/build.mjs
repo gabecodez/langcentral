@@ -8,7 +8,7 @@ import { buildDictionary, dictionaryPath, examplesBySense, sensePath } from './d
 import { dictionaryHome, languageDictionary, meaningDictionary } from './dictionary-pages.mjs'
 import { verbCourses } from '../content/verb-courses.mjs'
 import {
-  courseCatalogue, coursePage, coursePath, escape, gamePath, guideCatalogue, guidePage, guidePath,
+  courseCatalogue, coursePage, coursePath, escape, gamePath, groupLessons, guideCatalogue, guidePage, guidePath,
   homePage, intro, layout, lessonPage, lessonPath, linksFrom, practicePage, privacyPage, selfHostPage, trainerPage,
 } from './templates.mjs'
 
@@ -68,7 +68,8 @@ export function build({ output = dist, siteUrl = process.env.SITE_URL, redirectS
         publisherHash: (route === '' || section === 'blog' || (section === 'courses' && script === 'lesson.js')) ? publisherHash : null }))
   }
 
-  page('', 'Learn how languages work', 'Free A1–C2 language courses, verb practice, and study guides.',
+  page('', 'Free language courses and practice',
+    `Explore ${courses.length} free language courses from A1 to C2. Read lessons, practice verb forms, compare translations and find study guides for your level.`,
     links => homePage(courses, guides, links), undefined, 'globe.js')
   const coursesDescription = 'Explore ' + courses.length + ' language courses with a learning path from A1 to C2.'
   page('courses', 'Courses', coursesDescription,
@@ -101,8 +102,11 @@ export function build({ output = dist, siteUrl = process.env.SITE_URL, redirectS
     const courseGuides = guidesByCourse.get(course.id)
     page(coursePath(course), course.name, course.summary,
       links => coursePage(course, courseGuides, links), 'courses', 'course-progress.js')
+    const units = groupLessons(course)
     for (const [index, lesson] of course.lessons.entries()) {
-      page(lessonPath(course, lesson), lesson.title, lesson.summary,
+      const { level } = units.findLast(unit => unit.start <= index + 1)
+      page(lessonPath(course, lesson), `${course.name} ${level} | ${lesson.title}`,
+        `${course.name} ${level}, lesson ${index + 1}. ${lesson.summary}`,
         links => lessonPage(course, lesson, index, links), 'courses', 'lesson.js')
     }
   }
@@ -117,7 +121,8 @@ export function build({ output = dist, siteUrl = process.env.SITE_URL, redirectS
     if (!course?.lessons.some(lesson => lesson.id === guide.lesson)) {
       throw new Error('Unknown guide lesson: ' + guide.id)
     }
-    page(guidePath(guide), guide.title, guide.summary, links => guidePage(guide, course, links), 'blog')
+    page(guidePath(guide), guide.title, `${course.name} study guide. ${guide.summary}`,
+      links => guidePage(guide, course, links), 'blog')
   }
   page('self-host', 'Self-host LangCentral', 'Download the source and host your own copy of LangCentral.', selfHostPage)
   const privacy = 'Lessons and practice run in your browser. LangCentral stores progress here and sends no answers or scores to a server. No sign-in is required.'

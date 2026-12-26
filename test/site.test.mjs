@@ -88,12 +88,22 @@ test('publishes only linked static assets, including under a project subpath', (
       'dm-sans-OFL.txt', 'styles.css', 'dictionary.js', 'dictionary-lookup.js', 'dictionary-data.js', 'trainer.js', 'verb-logic.js', 'lesson.js', 'verbs.js', 'globe.js', 'globe-motion.js', 'progress-store.js', 'course-progress.js', 'progress-settings.js', 'flags/LICENSE.txt']) {
       assert.ok(existsSync(join(output, 'assets', asset)), asset)
     }
+    const titles = new Set()
+    const descriptions = new Set()
     for (const route of [...routes, 'invalid/deep']) {
       const is404 = route === 'invalid/deep'
       const file = is404 ? join(output, '404.html') : join(output, route, 'index.html')
       const page = readFileSync(file, 'utf8')
       if (is404) assert.doesNotMatch(page, /rel="canonical"/)
-      else assert.ok(page.includes('<link rel="canonical" href="' + origin + base + (route ? route + '/' : '') + '">'))
+      else {
+        assert.ok(page.includes('<link rel="canonical" href="' + origin + base + (route ? route + '/' : '') + '">'))
+        const title = page.match(/<title>([^<]+)<\/title>/)?.[1]
+        const description = page.match(/<meta name="description" content="([^"]+)"/)?.[1]
+        assert.ok(title && !titles.has(title), 'Missing or duplicate title at ' + route)
+        assert.ok(description && !descriptions.has(description), 'Missing or duplicate description at ' + route)
+        titles.add(title)
+        descriptions.add(description)
+      }
       assert.ok(page.includes('<meta http-equiv="Content-Security-Policy"'))
       assert.equal((page.match(/<img[^>]+langcentral-logo\.svg/g) ?? []).length, 2)
       const nav = page.match(/<nav class="site-nav"[^>]*>([\s\S]*?)<\/nav>/)?.[1]
